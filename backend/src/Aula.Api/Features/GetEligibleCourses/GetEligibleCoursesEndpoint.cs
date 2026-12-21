@@ -26,120 +26,139 @@ public static class GetEligibleCoursesEndpoint
         // Load
         var studentRow = await db
             .Students.AsNoTracking()
-            .Where(s => s.Id == studentId)
-            .Select(s => new
+            .Where(student => student.Id == studentId)
+            .Select(student => new
             {
-                s.Id,
-                s.Name,
-                s.CurrentSemester,
+                student.Id,
+                student.Name,
+                student.CurrentSemester,
             })
             .SingleOrDefaultAsync(ct);
 
         var records = await db
             .CourseRecords.AsNoTracking()
-            .Where(r => r.StudentId == studentId)
-            .Select(r => new { r.CourseId, r.Status })
+            .Where(record => record.StudentId == studentId)
+            .Select(record => new { record.CourseId, record.Status })
             .ToListAsync(ct);
 
         var courseRows = await db
             .Courses.AsNoTracking()
-            .Select(c => new
+            .Select(course => new
             {
-                c.Id,
-                c.Code,
-                c.Name,
-                c.Credits,
-                c.Semester,
-                Prerequisites = c
-                    .Prerequisites.Select(p => new PrerequisiteRef(
-                        p.PrerequisiteCourseId,
-                        p.Prerequisite.Code
+                course.Id,
+                course.Code,
+                course.Name,
+                course.Credits,
+                course.Semester,
+                Prerequisites = course
+                    .Prerequisites.Select(prerequisite => new PrerequisiteRef(
+                        prerequisite.PrerequisiteCourseId,
+                        prerequisite.Prerequisite.Code
                     ))
                     .ToList(),
-                Meetings = c
-                    .Meetings.Select(m => new
+                Meetings = course
+                    .Meetings.Select(meeting => new
                     {
-                        m.Day,
-                        m.StartTime,
-                        m.EndTime,
+                        meeting.Day,
+                        meeting.StartTime,
+                        meeting.EndTime,
                     })
                     .ToList(),
             })
             .ToListAsync(ct);
 
         var catalog = courseRows
-            .Select(c => new CourseCandidate(
-                c.Id,
-                c.Code,
-                c.Name,
-                c.Credits,
-                c.Semester,
-                c.Prerequisites,
+            .Select(row => new CourseCandidate(
+                row.Id,
+                row.Code,
+                row.Name,
+                row.Credits,
+                row.Semester,
+                row.Prerequisites,
                 [
-                    .. c.Meetings.Select(m =>
-                        TimeSlot.TryCreate(m.Day, m.StartTime, m.EndTime, out var slot)
-                            ? slot
-                            : throw new InvalidOperationException(
-                                $"Course {c.Code} has an invalid persisted meeting."
+                    .. row.Meetings.Select(meeting =>
+                    {
+                        if (
+                            !TimeSlot.TryCreate(
+                                meeting.Day,
+                                meeting.StartTime,
+                                meeting.EndTime,
+                                out var slot
                             )
-                    ),
+                        )
+                        {
+                            throw new InvalidOperationException(
+                                $"Course {row.Code} has an invalid persisted meeting."
+                            );
+                        }
+
+                        return slot;
+                    }),
                 ]
             ))
             .ToList();
 
-        StudentProfile? student = studentRow is null
+        var passedCourses = records
+            .Where(record => record.Status == CourseRecordStatus.Passed)
+            .Select(record => new PassedCourse(record.CourseId))
+            .ToList();
+
+        var enrolledCourseIds = records
+            .Where(record => record.Status == CourseRecordStatus.Enrolled)
+            .Select(record => record.CourseId)
+            .ToHashSet();
+
+        StudentProfile? studentProfile = studentRow is null
             ? null
             : new StudentProfile(
                 studentRow.Id,
                 studentRow.Name,
                 studentRow.CurrentSemester,
-                [
-                    .. records
-                        .Where(r => r.Status == CourseRecordStatus.Passed)
-                        .Select(r => new PassedCourse(r.CourseId)),
-                ],
-                records
-                    .Where(r => r.Status == CourseRecordStatus.Enrolled)
-                    .Select(r => r.CourseId)
-                    .ToHashSet()
+                passedCourses,
+                enrolledCourseIds
             );
 
         // Validate
-        var outcome = EligibilityRules.Evaluate(studentId, student, catalog);
+        var outcome = EligibilityRules.Evaluate(studentId, studentProfile, catalog);
 
-        // Pattern-match rejection, then respond
-        return outcome switch
+        // Reject
+        if (outcome is not EligibilityOutcome.Eligible eligible)
         {
-            EligibilityOutcome.StudentNotFound notFound => TypedResults.NotFound(
-                new RejectionResponse(nameof(EligibilityOutcome.StudentNotFound), notFound)
-            ),
-            EligibilityOutcome.Eligible eligible => TypedResults.Ok(
-                new GetEligibleCoursesResponse(
-                    new StudentSummary(
-                        eligible.Student.Id,
-                        eligible.Student.Name,
-                        eligible.Student.CurrentSemester
-                    ),
-                    [
-                        .. eligible.Courses.Select(e => new EligibleCourseSummary(
-                            e.Course.Id,
-                            e.Course.Code,
-                            e.Course.Name,
-                            e.Course.Credits,
-                            e.Course.Semester,
-                            [.. e.Course.Prerequisites.Select(p => p.Code)],
-                            [
-                                .. e.Course.Meetings.Select(m => new MeetingSummary(
-                                    m.Day,
-                                    m.Start,
-                                    m.End
-                                )),
-                            ]
-                        )),
-                    ]
-                )
-            ),
-            _ => throw new UnreachableException(),
-        };
+            return outcome switch
+            {
+                EligibilityOutcome.StudentNotFound notFound => TypedResults.NotFound(
+                    new RejectionResponse(nameof(EligibilityOutcome.StudentNotFound), notFound)
+                ),
+                _ => throw new UnreachableException(),
+            };
+        }
+
+        // Respond
+        var courseSummaries = eligible
+            .Courses.Select(eligibleCourse => eligibleCourse.Course)
+            .Select(course => new EligibleCourseSummary(
+                course.Id,
+                course.Code,
+                course.Name,
+                course.Credits,
+                course.Semester,
+                [.. course.Prerequisites.Select(prerequisite => prerequisite.Code)],
+                [
+                    .. course.Meetings.Select(slot => new MeetingSummary(
+                        slot.Day,
+                        slot.Start,
+                        slot.End
+                    )),
+                ]
+            ))
+            .ToList();
+
+        var studentSummary = new StudentSummary(
+            eligible.Student.Id,
+            eligible.Student.Name,
+            eligible.Student.CurrentSemester
+        );
+
+        return TypedResults.Ok(new GetEligibleCoursesResponse(studentSummary, courseSummaries));
     }
 }
