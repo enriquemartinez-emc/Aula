@@ -1,10 +1,22 @@
+using System.Text.Json.Serialization;
+using Aula.Api.Features.GetEligibleCourses;
+using Aula.Api.Shared.Persistence;
+using Scalar.AspNetCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add service defaults & Aspire client integrations.
 builder.AddServiceDefaults();
+builder.AddNpgsqlDbContext<AppDbContext>("aula");
 
 // Add services to the container.
 builder.Services.AddProblemDetails();
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    // Keeps the OpenAPI schema as plain integers (no "number or string" unions in the generated client).
+    options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+});
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
@@ -17,44 +29,14 @@ app.UseExceptionHandler();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference();
+    await app.InitializeDatabaseAsync();
 }
 
-string[] summaries =
-[
-    "Freezing",
-    "Bracing",
-    "Chilly",
-    "Cool",
-    "Mild",
-    "Warm",
-    "Balmy",
-    "Hot",
-    "Sweltering",
-    "Scorching",
-];
-
-var api = app.MapGroup("/api");
-api.MapGet("weatherforecast", () =>
-    {
-        var forecast = Enumerable
-            .Range(1, 5)
-            .Select(index => new WeatherForecast(
-                DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-                Random.Shared.Next(-20, 55),
-                summaries[Random.Shared.Next(summaries.Length)]
-            ))
-            .ToArray();
-        return forecast;
-    })
-    .WithName("GetWeatherForecast");
+app.MapGetEligibleCourses();
 
 app.MapDefaultEndpoints();
 
 app.UseFileServer();
 
 app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}

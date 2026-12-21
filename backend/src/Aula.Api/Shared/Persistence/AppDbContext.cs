@@ -1,0 +1,81 @@
+using Microsoft.EntityFrameworkCore;
+
+namespace Aula.Api.Shared.Persistence;
+
+public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+{
+    public DbSet<Student> Students => Set<Student>();
+    public DbSet<Course> Courses => Set<Course>();
+    public DbSet<CourseMeeting> CourseMeetings => Set<CourseMeeting>();
+    public DbSet<CoursePrerequisite> CoursePrerequisites => Set<CoursePrerequisite>();
+    public DbSet<CourseRecord> CourseRecords => Set<CourseRecord>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Student>(student =>
+        {
+            student.Property(s => s.Name).HasMaxLength(200);
+            student.ToTable(t =>
+                t.HasCheckConstraint("ck_students_semester", "\"CurrentSemester\" >= 1")
+            );
+        });
+
+        modelBuilder.Entity<Course>(course =>
+        {
+            course.Property(c => c.Code).HasMaxLength(20);
+            course.Property(c => c.Name).HasMaxLength(200);
+            course.HasIndex(c => c.Code).IsUnique();
+            course.ToTable(t => t.HasCheckConstraint("ck_courses_semester", "\"Semester\" >= 1"));
+        });
+
+        modelBuilder.Entity<CourseMeeting>(meeting =>
+        {
+            meeting.Property(m => m.Day).HasConversion<string>().HasMaxLength(9);
+            meeting
+                .HasOne<Course>()
+                .WithMany(c => c.Meetings)
+                .HasForeignKey(m => m.CourseId)
+                .OnDelete(DeleteBehavior.Cascade);
+            meeting.ToTable(t =>
+                t.HasCheckConstraint("ck_course_meetings_time_range", "\"StartTime\" < \"EndTime\"")
+            );
+        });
+
+        modelBuilder.Entity<CoursePrerequisite>(prerequisite =>
+        {
+            prerequisite.HasKey(p => new { p.CourseId, p.PrerequisiteCourseId });
+            prerequisite
+                .HasOne(p => p.Course)
+                .WithMany(c => c.Prerequisites)
+                .HasForeignKey(p => p.CourseId)
+                .OnDelete(DeleteBehavior.Cascade);
+            prerequisite
+                .HasOne(p => p.Prerequisite)
+                .WithMany()
+                .HasForeignKey(p => p.PrerequisiteCourseId)
+                .OnDelete(DeleteBehavior.Restrict);
+            prerequisite.ToTable(t =>
+                t.HasCheckConstraint(
+                    "ck_course_prerequisites_not_self",
+                    "\"CourseId\" <> \"PrerequisiteCourseId\""
+                )
+            );
+        });
+
+        modelBuilder.Entity<CourseRecord>(record =>
+        {
+            record.HasKey(r => new { r.StudentId, r.CourseId });
+            record.Property(r => r.Status).HasConversion<string>().HasMaxLength(10);
+            record
+                .HasOne<Student>()
+                .WithMany(s => s.Records)
+                .HasForeignKey(r => r.StudentId)
+                .OnDelete(DeleteBehavior.Cascade);
+            record
+                .HasOne(r => r.Course)
+                .WithMany()
+                .HasForeignKey(r => r.CourseId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+    }
+}

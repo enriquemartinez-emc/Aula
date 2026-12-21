@@ -1,7 +1,12 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
+var postgres = builder.AddPostgres("postgres");
+var database = postgres.AddDatabase("aula");
+
 var api = builder
     .AddDotnetProject("api", "../Aula.Api/Aula.Api.csproj")
+    .WithReference(database)
+    .WaitFor(database)
     .WithHttpHealthCheck("/health")
     .WithExternalHttpEndpoints();
 

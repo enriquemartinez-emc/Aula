@@ -9,4 +9,7 @@
     <PackageReference Include="Scalar.AspNetCore" />
     <ProjectReference Include="..\Aula.ServiceDefaults\Aula.ServiceDefaults.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Aula.UnitTests" />
+  </ItemGroup>
 </Project>
