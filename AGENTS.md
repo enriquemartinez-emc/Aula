@@ -1,36 +1,49 @@
 # AGENTS.md
 
-## Stack
+**Aula** is a university course enrollment and weekly schedule builder. Students see only courses unlocked by their academic history (passed courses, prerequisites, semester progression), drag them onto a weekly calendar to build a conflict-free timetable, and submit batch enrollments under concurrent seat-capacity limits.
 
-- **Backend:** .NET 10 Web API (Minimal APIs + `TypedResults`), EF Core, PostgreSQL, Scalar/OpenAPI
-- **Frontend:** React 19, TypeScript (strict), Vite, TanStack Query, `@dnd-kit/core`, Tailwind CSS
-- **Architecture:** Vertical Slices + Functional Core, Imperative Shell + Valid-State Modeling
+## Stack decisions
+
+- **Backend:** .NET 10 Minimal APIs + `TypedResults`, EF Core, PostgreSQL, Scalar/OpenAPI, orchestrated by Aspire 17.
+- **Frontend:** React 19, strict TypeScript, Vite, shadcn/ui (preset `b5xuVlK40`), Tailwind, Hey API (`@hey-api/openapi-ts`), TanStack Query, Zod, `@dnd-kit/core`. Zustand only for shared client-only UI state.
+- **Architecture:** Vertical Slices + Functional Core / Imperative Shell + Valid-State Modeling.
 
 ## Commands
 
-- Backend build & unit tests: `dotnet test backend/tests/Aula.UnitTests`
-- Backend full test suite: `dotnet test backend/`
-- EF Core migration: `dotnet ef migrations add <Name> --project backend/src/Aula.Api`
-- Frontend typecheck & lint: `pnpm --dir frontend typecheck && pnpm --dir frontend lint`
-- Frontend unit tests: `pnpm --dir frontend test`
-- Sync OpenAPI types to React: `pnpm --dir frontend generate:api` (requires backend running)
+- Run full stack (Postgres + API + Vite): `aspire run` (`aspire start` for detached).
+- Format C# with **CSharpier** (local tool, pinned in `dotnet-tools.json`; run `dotnet tool restore` once after cloning): `dotnet csharpier format .`. Don't use `dotnet format` for style.
+- Frontend uses **npm** (not pnpm/yarn); run scripts with `npm --prefix frontend run <script>`.
+- Regenerate OpenAPI client, TanStack Query options and Zod schemas (API must be running; under `aspire run` its port is dynamic, so set `OPENAPI_URL` to the server's `/openapi/v1.json`): `npm --prefix frontend run openapi-ts`
+- Apply shadcn preset: `npx shadcn@latest apply --preset b5xuVlK40` (from `frontend/`)
+- Frontend check: `npm --prefix frontend run typecheck && npm --prefix frontend run lint && npm --prefix frontend run format`
 
-## Repository Layout
+## Architecture rules
 
-- `backend/src/Aula.Api/Features/<Slice>/`: One vertical slice per use case. Canonical example: `Features/ConfirmEnrollment/`.
-- `backend/src/Aula.Api/Shared/Persistence/`: `AppDbContext`, EF entities, migrations, seed data.
-- `backend/tests/Aula.UnitTests/`: Pure xUnit tests for Functional Core logic (no DB).
-- `frontend/src/features/<feature>/`: Feature-scoped UI, hooks, and API bindings.
+- **Vertical slices:** one folder per user action (`Features/<Slice>/`). No cross-slice dependencies; slices share only `Shared/Domain` primitives.
+- **Functional Core (`*Validator.cs`, `*Rules.cs`):** pure static functions and immutable `record`s. No EF Core, HTTP, or serialization attributes.
+- **Valid-state modeling:** model each lifecycle state as its own type (`PassedCourse`, `EligibleCourse`, `Validated`). Valid-outcome records use `internal` constructors so invalid states can't be built outside the Functional Core.
+- **Typed rejections, zero magic strings:** rejection variants carry typed payloads. At the HTTP edge, map them to `RejectionResponse(string Code, object? Details = null)` using `nameof(Variant)` and the typed record.
+- **Imperative shell (`*Endpoint.cs`):** keep `Handle` linear: `Load -> Validate -> Pattern-match rejection -> Atomic commit`, returning `TypedResults`. Don't extract single-use helpers.
+- **EF Core boundary:** read with `.AsNoTracking().Select(...)` straight into immutable domain inputs. Never pass EF entities into the Functional Core.
+- **Seat capacity:** enforce with an atomic `UPDATE ... WHERE enrolled_count < max_capacity` inside the transaction.
+- **Frontend data:** use Hey API generated hooks/options; never hand-write DTOs or query keys. Server state lives in TanStack Query only.
+- **Skills vs. this file:** where a skill's file-layout convention conflicts with these rules (e.g. `emc-endpoint-style-minimal-api` putting the validator in the endpoint file), this file wins.
 
-## Architecture Rules
+## Workflow
 
-- **Functional Core (`*Validator.cs`, `*Rules.cs`):** Pure static methods + immutable `record` types only. Zero EF Core, HTTP, or serialization attributes.
-- **Valid-State Modeling:** Valid domain outcomes use `internal` constructors so only the Functional Core can instantiate them. Rejections use `nameof(...)` + typed payloads via `RejectionResponse`.
-- **Imperative Shell (`*Endpoint.cs`):** Linear top-to-bottom flow (`Load -> Validate -> Pattern-Match Rejection -> Atomic Commit`) returning `TypedResults`. No unnecessary helper method indirection.
-- **EF Core Boundary:** Always `.AsNoTracking().Select(...)` into domain inputs on reads; never pass EF entities into Functional Core.
-
-## Boundaries
-
-- **Always:** Run relevant unit tests (`dotnet test` or `pnpm test`) after modifying logic; keep UI copy in React rather than backend rejection messages.
-- **Ask first:** Adding NuGet/npm packages, altering PostgreSQL constraints/migrations, or modifying auth rules.
-- **Never:** Edit generated OpenAPI client files manually, touch `.env*` secrets, or bypass atomic capacity checks on enrollment writes.
+- **Always:**
+  - Work on a dedicated branch per task (`feat/...`, `fix/...`, `chore/...`).
+  - Use Conventional Commits.
+  - Run the backend and frontend unit tests after changing logic, and format modified code (CSharpier for C#, the frontend `format` script for TS) before finishing.
+  - Keep user-facing error copy in React; backend rejections carry codes and payloads only.
+  - Add or bump NuGet versions only in `Directory.Packages.props` (Central Package Management); `.csproj` `<PackageReference>` entries never carry `Version=`.
+- **Ask first:**
+  - Running integration or E2E tests.
+  - Merging into `main`.
+  - Adding NuGet/npm packages, changing PostgreSQL constraints or migrations, modifying auth rules.
+  - Using `VersionOverride`.
+- **Never:**
+  - Read, copy, or print secrets, `.env*` files, connection strings, or credentials.
+  - Edit `frontend/src/client/` by hand (it's generated).
+  - Mirror server state in Zustand.
+  - Bypass the atomic capacity check on enrollment writes.
