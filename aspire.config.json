@@ -1,5 +1,5 @@
 {
   "appHost": {
-    "path": "Aula.AppHost/Aula.AppHost.csproj"
+    "path": "backend/src/Aula.AppHost/Aula.AppHost.csproj"
   }
 }
