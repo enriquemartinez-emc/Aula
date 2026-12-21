@@ -1,10 +1,12 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-var server = builder.AddDotnetProject("server", "../Aula.Server/Aula.Server.csproj")
+var server = builder
+    .AddDotnetProject("server", "../Aula.Server/Aula.Server.csproj")
     .WithHttpHealthCheck("/health")
     .WithExternalHttpEndpoints();
 
-var webfrontend = builder.AddViteApp("webfrontend", "../frontend")
+var webfrontend = builder
+    .AddViteApp("webfrontend", "../frontend")
     .WithReference(server)
     .WaitFor(server);
 
