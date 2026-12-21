@@ -3,7 +3,7 @@
 |  |  |
 | --- | --- |
 | **Type** | Story |
-| **Status** | AGREED |
+| **Status** | IMPLEMENTED (on `feat/aula-1-get-eligible-courses`, not merged) |
 | **Size** | S (about half a day) |
 | **Slice** | `GetEligibleCourses` |
 | **Blocks** | AULA-2 (weekly calendar), AULA-3 (ConfirmEnrollment) |

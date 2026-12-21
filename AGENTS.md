@@ -33,6 +33,7 @@ aula/
 │   │   └── Aula.Api/
 │   │       ├── Features/<Slice>/    # Self-contained use cases (canonical: ConfirmEnrollment/)
 │   │       ├── Shared/Domain/       # Shared pure primitives (e.g. TimeSlot)
+│   │       ├── Shared/Http/         # RejectionResponse and other HTTP-edge primitives
 │   │       ├── Shared/Persistence/  # AppDbContext, EF entities, migrations, seed data
 │   │       └── Program.cs
 │   └── tests/Aula.UnitTests/    # Fast, DB-free tests for the Functional Core
