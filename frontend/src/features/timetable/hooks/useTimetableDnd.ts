@@ -11,7 +11,11 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core';
-import { parseSectionDrop } from '../lib/dropTarget';
+import {
+  parseDragSource,
+  parseSectionDrop,
+  type DragSource,
+} from '../lib/dropTarget';
 
 // The pointer decides when there is one; the keyboard has no pointer, so it falls back to overlap.
 const collisionDetection: CollisionDetection = (args) => {
@@ -29,18 +33,18 @@ export type TimetableDnd = {
     | 'onDragEnd'
     | 'onDragCancel'
   >;
-  /** The course being dragged, if any. */
-  draggedCourseId: number | null;
+  /** What is being dragged, if anything. */
+  dragged: DragSource | null;
 };
 
-/** Drag-and-drop wiring: a course (draggable, keyed by id) dropped on one of its sections on the calendar. */
+/** Drag-and-drop wiring: a course card or enrolled block dropped on one of that course's sections. */
 export function useTimetableDnd(
-  onDropOnSection: (courseId: number, sectionId: number) => void,
+  onDropOnSection: (source: DragSource, sectionId: number) => void,
 ): TimetableDnd {
-  const [draggedCourseId, setDraggedCourseId] = useState<number | null>(null);
+  const [dragged, setDragged] = useState<DragSource | null>(null);
 
   const sensors = useSensors(
-    // A small distance keeps a plain click on a row from starting a drag.
+    // A small distance keeps a plain click on a card or block from starting a drag.
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor),
   );
@@ -49,19 +53,19 @@ export function useTimetableDnd(
     contextProps: {
       sensors,
       collisionDetection,
-      onDragStart: ({ active }: DragStartEvent) => {
-        if (typeof active.id === 'number') setDraggedCourseId(active.id);
-      },
+      onDragStart: ({ active }: DragStartEvent) =>
+        setDragged(parseDragSource(active.data.current) ?? null),
       onDragEnd: ({ active, over }: DragEndEvent) => {
+        const source = parseDragSource(active.data.current);
         const target = parseSectionDrop(over?.data.current);
         // A course can only be dropped on one of its own sections.
-        if (target && target.courseId === active.id) {
-          onDropOnSection(target.courseId, target.sectionId);
+        if (source && target && target.courseId === source.courseId) {
+          onDropOnSection(source, target.sectionId);
         }
-        setDraggedCourseId(null);
+        setDragged(null);
       },
-      onDragCancel: () => setDraggedCourseId(null),
+      onDragCancel: () => setDragged(null),
     },
-    draggedCourseId,
+    dragged,
   };
 }

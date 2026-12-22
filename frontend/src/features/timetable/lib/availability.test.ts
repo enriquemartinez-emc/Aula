@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sectionAvailability } from './availability';
+import { moveAvailability, sectionAvailability } from './availability';
 import type { Booked } from './conflicts';
 import { course, meeting, sectionAt } from './testCourses';
 
@@ -69,5 +69,24 @@ describe('sectionAvailability', () => {
     expect(sectionAvailability(full, sectionAt(full, 0), [])).toEqual({
       kind: 'full',
     });
+  });
+});
+
+describe('moveAvailability', () => {
+  it('ignores the course’s own current meetings', () => {
+    const own = enrolledIn(bdd201, 0);
+
+    expect(moveAvailability(2, sectionAt(bdd201, 0), [own])).toEqual({
+      kind: 'available',
+    });
+  });
+
+  it('blocks a move onto another enrolled course', () => {
+    const availability = moveAvailability(2, sectionAt(bdd201, 0), [
+      enrolledIn(bdd201, 1),
+      enrolledIn(fis101, 0),
+    ]);
+
+    expect(availability.kind).toBe('conflict');
   });
 });

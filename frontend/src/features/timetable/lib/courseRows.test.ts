@@ -33,6 +33,7 @@ describe('buildCourseRows', () => {
       code: 'EST201',
       name: 'Statistics',
       sectionId: 71,
+      sections: [],
       meetings: [meeting('Monday', '16:00', '18:00')],
     });
     const [group] = buildCourseRows(groups, [enrolled]);

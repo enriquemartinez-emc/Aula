@@ -3,7 +3,7 @@
 |  |  |
 | --- | --- |
 | **Type** | Story |
-| **Status** | AGREED |
+| **Status** | IMPLEMENTED |
 | **Size** | M |
 | **Slice** | new `DropCourse`, `ChangeSection`; fixes `ConfirmEnrollment`; frontend `timetable` |
 | **Depends on** | AULA-7 (merged) |

@@ -4,10 +4,11 @@ import { BlockedGhostBlock, EnrolledBlock, GhostBlock } from './CalendarBlock';
 
 type WeekCalendarProps = {
   calendar: CalendarView;
+  onRemove: (courseId: number) => void;
 };
 
 /** The week, Monday to Friday, filling the pane's height. Hours with no meetings in any section are left out. */
-export function WeekCalendar({ calendar }: WeekCalendarProps) {
+export function WeekCalendar({ calendar, onRemove }: WeekCalendarProps) {
   const { hours, days } = calendar;
 
   return (
@@ -44,7 +45,13 @@ export function WeekCalendar({ calendar }: WeekCalendarProps) {
             {blocks.map((block) => {
               switch (block.kind) {
                 case 'enrolled':
-                  return <EnrolledBlock key={block.key} block={block} />;
+                  return (
+                    <EnrolledBlock
+                      key={block.key}
+                      block={block}
+                      onRemove={onRemove}
+                    />
+                  );
                 case 'ghost':
                   return <GhostBlock key={block.key} block={block} />;
                 case 'ghost-blocked':

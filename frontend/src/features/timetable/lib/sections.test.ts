@@ -21,6 +21,7 @@ describe('enrolledToBooked', () => {
         name: 'Physics',
         sectionId: 11,
         meetings,
+        sections: [],
       }),
     ).toEqual({ courseId: 1, code: 'FIS101', meetings });
   });

@@ -15,7 +15,7 @@ export type HourRange = { startHour: number; endHour: number };
 export const DEFAULT_HOUR_RANGE: HourRange = { startHour: 8, endHour: 18 };
 
 /**
- * enrolled: a course the student is enrolled in, read-only.
+ * enrolled: a course the student is enrolled in; it can be moved or dropped.
  * ghost: a section the student could enroll in. ghost-blocked: a section they can't (overlap or full).
  */
 export type BlockKind = 'enrolled' | 'ghost' | 'ghost-blocked';
@@ -27,8 +27,8 @@ export type BlockSource = {
   sectionId: number;
   code: string;
   name: string;
-  /** "A", "B"... The section's letter; absent for enrolled courses, whose other sections aren't loaded. */
-  label?: string;
+  /** "A", "B"... The section's letter. */
+  label: string;
   meetings: readonly MeetingSummary[];
 };
 

@@ -2,7 +2,7 @@ import { GripVerticalIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { courseColor } from '../lib/courseColors';
 import type { CourseRow as CourseRowModel } from '../lib/courseRows';
-import { useCourseDrag } from '../hooks/useCourseDrag';
+import { useDragSource } from '../hooks/useDragSource';
 import { SeatBadge } from './SeatBadge';
 import { SectionChip } from './SectionChip';
 
@@ -19,8 +19,9 @@ export function CourseRow({
   onClearPreview,
 }: CourseRowProps) {
   const { course } = row;
-  const { dragRef, dragProps, isDragging } = useCourseDrag(
+  const { dragRef, dragProps, isDragging } = useDragSource(
     course.id,
+    { kind: 'new', courseId: course.id },
     !row.canDrag,
   );
 

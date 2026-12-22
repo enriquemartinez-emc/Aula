@@ -1,47 +1,40 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import type { EligibleCourseSummary } from '@/client';
-import {
-  confirmEnrollmentMutation,
-  getEligibleCoursesQueryKey,
-} from '@/client/@tanstack/react-query.gen';
+import { confirmEnrollmentMutation } from '@/client/@tanstack/react-query.gen';
 import { sectionAvailability } from '../lib/availability';
 import type { Booked } from '../lib/conflicts';
-import {
-  describeEnrollmentFailure,
-  type EnrollmentFailure,
-} from '../lib/enrollmentFailure';
+import { describeEnrollmentFailure } from '../lib/enrollmentFailure';
+import { useRefreshTimetable } from './useRefreshTimetable';
+import type { TimetableNotifier } from './useTimetableNotifier';
 
-/** How the screen tells the student the outcome. The UI decides how (toasts); the hook decides when. */
-export type EnrollmentNotifier = {
-  enrolled: (courseCodes: string[]) => void;
-  failed: (failure: EnrollmentFailure) => void;
-};
-
-/** Enrolls the student in one section of one course, and refreshes what the server says afterwards. */
+/** Enrolls the student in one section of one course. */
 export function useEnrollment(
   courses: readonly EligibleCourseSummary[],
   enrolled: readonly Booked[],
-  notifier: EnrollmentNotifier,
+  notifier: TimetableNotifier,
 ) {
-  const queryClient = useQueryClient();
+  const refresh = useRefreshTimetable();
 
   const mutation = useMutation({
     ...confirmEnrollmentMutation(),
     onSuccess: (data) =>
-      notifier.enrolled(data.enrolled.map((course) => course.code)),
+      notifier.succeeded(
+        'enroll',
+        data.enrolled.map((course) => course.code).join(', '),
+      ),
     onError: (error) =>
       notifier.failed(
+        'enroll',
         describeEnrollmentFailure(
           error,
-          (courseId) => courses.find((course) => course.id === courseId)?.code,
+          (courseId) =>
+            [...courses, ...enrolled].find(
+              (c) => ('id' in c ? c.id : c.courseId) === courseId,
+            )?.code,
         ),
       ),
-    // Success or rejection, the server's view is the truth: a rejection often means the list is stale.
     // Returned so the mutation stays pending until the refetch lands, which also ignores double drops.
-    onSettled: () =>
-      queryClient.invalidateQueries({
-        queryKey: getEligibleCoursesQueryKey(),
-      }),
+    onSettled: refresh,
   });
 
   function enroll(courseId: number, sectionId: number) {
@@ -56,10 +49,8 @@ export function useEnrollment(
       return;
     }
 
-    mutation.mutate({
-      body: { selections: [{ courseId, sectionId }] },
-    });
+    mutation.mutate({ body: { selections: [{ courseId, sectionId }] } });
   }
 
-  return { enroll, isEnrolling: mutation.isPending };
+  return { enroll };
 }

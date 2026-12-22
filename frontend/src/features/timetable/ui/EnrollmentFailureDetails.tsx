@@ -1,8 +1,7 @@
 import { formatTime } from '@/lib/time';
 import type { EnrollmentFailure } from '../lib/enrollmentFailure';
 
-const NOTHING_CHANGED =
-  "Nothing was enrolled and your timetable hasn't changed.";
+const NOTHING_CHANGED = "Your timetable hasn't changed.";
 
 export function EnrollmentFailureDetails({
   failure,

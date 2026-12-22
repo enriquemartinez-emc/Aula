@@ -7,6 +7,7 @@ const REJECTION_MESSAGES: Record<string, string> = {
   CourseNotFound: 'Some of those courses no longer exist.',
   SectionNotFound: 'One of those sections no longer exists.',
   DuplicateCourse: 'A course was picked twice. Remove one and try again.',
+  NotEnrolled: "You're not enrolled in that course anymore.",
   InvalidCredentials: "That email and password don't match.",
   NotAuthenticated: 'Your session ended. Sign in again.',
   TooManyAttempts: 'Too many attempts. Wait a minute and try again.',

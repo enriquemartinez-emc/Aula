@@ -1,9 +1,9 @@
 import { useTimetableScreen } from '../hooks/useTimetableScreen';
-import { enrollmentToasts } from './enrollmentToasts';
+import { timetableToasts } from './timetableToasts';
 import { TimetableContent } from './TimetableContent';
 
 export function TimetablePage() {
-  const screen = useTimetableScreen(enrollmentToasts);
+  const screen = useTimetableScreen(timetableToasts);
 
   // Fills the space under the header; each pane scrolls on its own instead of the page.
   return (
