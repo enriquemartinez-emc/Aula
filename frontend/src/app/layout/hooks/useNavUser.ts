@@ -1,6 +1,7 @@
 import { useTheme } from 'next-themes';
 import { useSidebar } from '@/components/ui/sidebar';
-import { useCurrentStudent } from '@/hooks/useCurrentStudent';
+import { useLogout } from '@/features/auth/hooks/useLogout';
+import { useSession } from '@/hooks/useSession';
 import { initials } from '../lib/initials';
 
 export const THEME_CHOICES = ['light', 'dark', 'system'] as const;
@@ -10,9 +11,11 @@ function isThemeChoice(value: unknown): value is ThemeChoice {
   return THEME_CHOICES.some((choice) => choice === value);
 }
 
-/** The sidebar's user section: who is signed in, and the theme they picked. */
+/** The sidebar's user section: who is signed in, the theme they picked, and signing out. */
 export function useNavUser() {
-  const student = useCurrentStudent();
+  const { session } = useSession();
+  const student = session.status === 'signed-in' ? session.student : undefined;
+  const signOut = useLogout();
   const { theme, setTheme } = useTheme();
   const { isMobile } = useSidebar();
 
@@ -25,6 +28,7 @@ export function useNavUser() {
     chooseTheme: (value: unknown) => {
       if (isThemeChoice(value)) setTheme(value);
     },
+    signOut,
     menuSide: isMobile ? ('bottom' as const) : ('right' as const),
   };
 }

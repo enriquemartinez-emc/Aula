@@ -7,6 +7,9 @@ const REJECTION_MESSAGES: Record<string, string> = {
   CourseNotFound: 'Some of those courses no longer exist.',
   SectionNotFound: 'One of those sections no longer exists.',
   DuplicateCourse: 'A course was picked twice. Remove one and try again.',
+  InvalidCredentials: "That email and password don't match.",
+  NotAuthenticated: 'Your session ended. Sign in again.',
+  TooManyAttempts: 'Too many attempts. Wait a minute and try again.',
 };
 
 const FALLBACK_MESSAGE = 'Something went wrong. Please try again.';
@@ -15,6 +18,11 @@ const FALLBACK_MESSAGE = 'Something went wrong. Please try again.';
 export function parseRejection(error: unknown) {
   const rejection = zRejectionResponse.safeParse(error);
   return rejection.success ? rejection.data : undefined;
+}
+
+/** True when the API refused a request because there is no valid session. */
+export function isNotAuthenticated(error: unknown): boolean {
+  return parseRejection(error)?.code === 'NotAuthenticated';
 }
 
 /**

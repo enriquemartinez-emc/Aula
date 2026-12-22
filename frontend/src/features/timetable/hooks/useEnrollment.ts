@@ -4,7 +4,6 @@ import {
   confirmEnrollmentMutation,
   getEligibleCoursesQueryKey,
 } from '@/client/@tanstack/react-query.gen';
-import { useCurrentStudentId } from '@/hooks/useCurrentStudentId';
 import { sectionAvailability } from '../lib/availability';
 import type { Booked } from '../lib/conflicts';
 import {
@@ -24,7 +23,6 @@ export function useEnrollment(
   enrolled: readonly Booked[],
   notifier: EnrollmentNotifier,
 ) {
-  const studentId = useCurrentStudentId();
   const queryClient = useQueryClient();
 
   const mutation = useMutation({
@@ -42,7 +40,7 @@ export function useEnrollment(
     // Returned so the mutation stays pending until the refetch lands, which also ignores double drops.
     onSettled: () =>
       queryClient.invalidateQueries({
-        queryKey: getEligibleCoursesQueryKey({ path: { studentId } }),
+        queryKey: getEligibleCoursesQueryKey(),
       }),
   });
 
@@ -59,7 +57,6 @@ export function useEnrollment(
     }
 
     mutation.mutate({
-      path: { studentId },
       body: { selections: [{ courseId, sectionId }] },
     });
   }

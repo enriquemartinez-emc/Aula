@@ -4,8 +4,8 @@ import * as z from 'zod';
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ConfirmEnrollmentData, ConfirmEnrollmentErrors, ConfirmEnrollmentResponses, GetEligibleCoursesData, GetEligibleCoursesErrors, GetEligibleCoursesResponses } from './types.gen';
-import { zConfirmEnrollmentBody, zConfirmEnrollmentPath, zConfirmEnrollmentResponse2, zGetEligibleCoursesPath, zGetEligibleCoursesResponse2 } from './zod.gen';
+import type { ConfirmEnrollmentData, ConfirmEnrollmentErrors, ConfirmEnrollmentResponses, GetCurrentStudentData, GetCurrentStudentErrors, GetCurrentStudentResponses, GetEligibleCoursesData, GetEligibleCoursesErrors, GetEligibleCoursesResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutResponses } from './types.gen';
+import { zConfirmEnrollmentBody, zConfirmEnrollmentResponse2, zGetCurrentStudentResponse2, zGetEligibleCoursesResponse2, zLoginBody, zLoginResponse, zLogoutResponse } from './zod.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -22,16 +22,62 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 };
 
 /**
- * Courses the student is allowed to take
+ * Sign in with email and password
  */
-export const getEligibleCourses = <ThrowOnError extends boolean = false>(options: Options<GetEligibleCoursesData, ThrowOnError>): RequestResult<GetEligibleCoursesResponses, GetEligibleCoursesErrors, ThrowOnError> => (options.client ?? client).get<GetEligibleCoursesResponses, GetEligibleCoursesErrors, ThrowOnError>({
+export const login = <ThrowOnError extends boolean = false>(options: Options<LoginData, ThrowOnError>): RequestResult<LoginResponses, LoginErrors, ThrowOnError> => (options.client ?? client).post<LoginResponses, LoginErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: zLoginBody,
+        path: z.never().optional(),
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zLoginResponse.parseAsync(data),
+    url: '/api/auth/login',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * End the session
+ */
+export const logout = <ThrowOnError extends boolean = false>(options?: Options<LogoutData, ThrowOnError>): RequestResult<LogoutResponses, unknown, ThrowOnError> => (options?.client ?? client).post<LogoutResponses, unknown, ThrowOnError>({
     requestValidator: async (data) => await z.object({
         body: z.never().optional(),
-        path: zGetEligibleCoursesPath,
+        path: z.never().optional(),
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zLogoutResponse.parseAsync(data),
+    url: '/api/auth/logout',
+    ...options
+});
+
+/**
+ * The signed-in student
+ */
+export const getCurrentStudent = <ThrowOnError extends boolean = false>(options?: Options<GetCurrentStudentData, ThrowOnError>): RequestResult<GetCurrentStudentResponses, GetCurrentStudentErrors, ThrowOnError> => (options?.client ?? client).get<GetCurrentStudentResponses, GetCurrentStudentErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: z.never().optional(),
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zGetCurrentStudentResponse2.parseAsync(data),
+    url: '/api/auth/me',
+    ...options
+});
+
+/**
+ * Courses the student is allowed to take
+ */
+export const getEligibleCourses = <ThrowOnError extends boolean = false>(options?: Options<GetEligibleCoursesData, ThrowOnError>): RequestResult<GetEligibleCoursesResponses, GetEligibleCoursesErrors, ThrowOnError> => (options?.client ?? client).get<GetEligibleCoursesResponses, GetEligibleCoursesErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: z.never().optional(),
         query: z.never().optional()
     }).parseAsync(data),
     responseValidator: async (data) => await zGetEligibleCoursesResponse2.parseAsync(data),
-    url: '/api/students/{studentId}/eligible-courses',
+    url: '/api/me/eligible-courses',
     ...options
 });
 
@@ -41,11 +87,11 @@ export const getEligibleCourses = <ThrowOnError extends boolean = false>(options
 export const confirmEnrollment = <ThrowOnError extends boolean = false>(options: Options<ConfirmEnrollmentData, ThrowOnError>): RequestResult<ConfirmEnrollmentResponses, ConfirmEnrollmentErrors, ThrowOnError> => (options.client ?? client).post<ConfirmEnrollmentResponses, ConfirmEnrollmentErrors, ThrowOnError>({
     requestValidator: async (data) => await z.object({
         body: zConfirmEnrollmentBody,
-        path: zConfirmEnrollmentPath,
+        path: z.never().optional(),
         query: z.never().optional()
     }).parseAsync(data),
     responseValidator: async (data) => await zConfirmEnrollmentResponse2.parseAsync(data),
-    url: '/api/students/{studentId}/enrollments',
+    url: '/api/me/enrollments',
     ...options,
     headers: {
         'Content-Type': 'application/json',

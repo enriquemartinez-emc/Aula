@@ -1,5 +1,6 @@
 import {
   ChevronsUpDownIcon,
+  LogOutIcon,
   MonitorIcon,
   MoonIcon,
   SunIcon,
@@ -9,9 +10,11 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
@@ -21,7 +24,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useNavUser } from '../hooks/useNavUser';
 
-/** Bottom of the sidebar: the student, with a menu holding the theme switcher. */
+/** Bottom of the sidebar: the student, with a menu to switch theme or sign out. */
 export function NavUser() {
   const user = useNavUser();
 
@@ -66,6 +69,10 @@ export function NavUser() {
                 </DropdownMenuRadioItem>
               </DropdownMenuRadioGroup>
             </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={user.signOut}>
+              <LogOutIcon /> Sign out
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>

@@ -39,10 +39,22 @@ export type EnrolledSectionSummary = {
     meetings: Array<MeetingSummary>;
 };
 
+export type GetCurrentStudentResponse = {
+    id: number;
+    name: string;
+    email: string;
+    currentSemester: number;
+};
+
 export type GetEligibleCoursesResponse = {
     student: StudentSummary;
     courses: Array<EligibleCourseSummary>;
     enrolled: Array<EnrolledSectionSummary>;
+};
+
+export type LoginRequest = {
+    email: string;
+    password: string;
 };
 
 export type MeetingSummary = {
@@ -72,16 +84,88 @@ export type StudentSummary = {
     currentSemester: number;
 };
 
+export type LoginData = {
+    body: LoginRequest;
+    path?: never;
+    query?: never;
+    url: '/api/auth/login';
+};
+
+export type LoginErrors = {
+    /**
+     * Unauthorized
+     */
+    401: RejectionResponse;
+    /**
+     * Too Many Requests
+     */
+    429: RejectionResponse;
+};
+
+export type LoginError = LoginErrors[keyof LoginErrors];
+
+export type LoginResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type LoginResponse = LoginResponses[keyof LoginResponses];
+
+export type LogoutData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/auth/logout';
+};
+
+export type LogoutResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type LogoutResponse = LogoutResponses[keyof LogoutResponses];
+
+export type GetCurrentStudentData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/auth/me';
+};
+
+export type GetCurrentStudentErrors = {
+    /**
+     * Unauthorized
+     */
+    401: RejectionResponse;
+};
+
+export type GetCurrentStudentError = GetCurrentStudentErrors[keyof GetCurrentStudentErrors];
+
+export type GetCurrentStudentResponses = {
+    /**
+     * OK
+     */
+    200: GetCurrentStudentResponse;
+};
+
+export type GetCurrentStudentResponse2 = GetCurrentStudentResponses[keyof GetCurrentStudentResponses];
+
 export type GetEligibleCoursesData = {
     body?: never;
-    path: {
-        studentId: number;
-    };
+    path?: never;
     query?: never;
-    url: '/api/students/{studentId}/eligible-courses';
+    url: '/api/me/eligible-courses';
 };
 
 export type GetEligibleCoursesErrors = {
+    /**
+     * Unauthorized
+     */
+    401: RejectionResponse;
     /**
      * Not Found
      */
@@ -101,14 +185,16 @@ export type GetEligibleCoursesResponse2 = GetEligibleCoursesResponses[keyof GetE
 
 export type ConfirmEnrollmentData = {
     body: ConfirmEnrollmentRequest;
-    path: {
-        studentId: number;
-    };
+    path?: never;
     query?: never;
-    url: '/api/students/{studentId}/enrollments';
+    url: '/api/me/enrollments';
 };
 
 export type ConfirmEnrollmentErrors = {
+    /**
+     * Unauthorized
+     */
+    401: RejectionResponse;
     /**
      * Not Found
      */

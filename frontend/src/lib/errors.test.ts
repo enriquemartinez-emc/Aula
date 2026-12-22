@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeError, parseRejection } from './errors';
+import { describeError, isNotAuthenticated, parseRejection } from './errors';
 
 describe('parseRejection', () => {
   it('returns the typed rejection', () => {
@@ -51,5 +51,13 @@ describe('describeError', () => {
     expect(describeError(undefined)).toBe(
       'Something went wrong. Please try again.',
     );
+  });
+});
+
+describe('isNotAuthenticated', () => {
+  it('recognizes only the missing-session rejection', () => {
+    expect(isNotAuthenticated({ code: 'NotAuthenticated' })).toBe(true);
+    expect(isNotAuthenticated({ code: 'InvalidCredentials' })).toBe(false);
+    expect(isNotAuthenticated(new TypeError('offline'))).toBe(false);
   });
 });

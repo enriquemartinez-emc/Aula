@@ -7,7 +7,7 @@ Work is driven by Jira-style ticket `.md` files that are agreed on before implem
 ## Stack
 
 - **Backend:** .NET 10 Minimal APIs + `TypedResults`, EF Core, PostgreSQL, Scalar/OpenAPI, orchestrated by Aspire 17. xUnit v3 for tests.
-- **Frontend (npm):** React 19, strict TypeScript, Vite, React Router, shadcn/ui (preset `b5xuVlK40`), Tailwind, Hey API (`@hey-api/openapi-ts`), TanStack Query, Zod, `@dnd-kit/core`. Zustand only for shared client-only UI state.
+- **Frontend (npm):** React 19, strict TypeScript, Vite, React Router, shadcn/ui (preset `b5xuVlK40`), Tailwind, Hey API (`@hey-api/openapi-ts`), TanStack Query, Zod, `@dnd-kit/core`. New screens use ui-sdk (`@ui-sdk/react`, unstyled: style with the theme tokens); existing shadcn screens stay. Zustand only for shared client-only UI state.
 - **Architecture:** Vertical Slices + Functional Core / Imperative Shell + Valid-State Modeling.
 
 ## Commands
@@ -53,6 +53,7 @@ aula/
 - **Valid-state modeling:** model each lifecycle state as its own type (`PassedCourse`, `EligibleCourse`, `Validated`). Valid-outcome records use `internal` constructors so invalid states can't be built outside the Functional Core.
 - **Typed rejections, zero magic strings:** rejection variants carry typed payloads. At the HTTP edge, map them to `RejectionResponse(string Code, object? Details = null)` using `nameof(Variant)` and the typed record.
 - **Imperative shell (`*Endpoint.cs`):** keep `Handle` linear: `Load -> Validate -> Pattern-match rejection -> Atomic commit`, returning `TypedResults`. Don't extract single-use helpers.
+- **Auth:** cookie sessions. Protected endpoints live under `/api/me/...`, call `RequireAuthorization()` and read the student id from the claims (`user.GetStudentId()`), never from the client.
 - **EF Core boundary:** read with `.AsNoTracking().Select(...)` straight into immutable domain inputs. Never pass EF entities into the Functional Core.
 - **Seat capacity:** enforce with an atomic `UPDATE ... WHERE enrolled_count < max_capacity` inside the transaction.
 - **Frontend components render UI only.** No data fetching or business logic in components: state, data access and derivation live in custom hooks (`features/<feature>/hooks/`), pure helpers in `lib/` (unit-tested). A hook returns a view model (for example a discriminated `state`) that the component just renders.

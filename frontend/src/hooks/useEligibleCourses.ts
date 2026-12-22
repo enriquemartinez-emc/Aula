@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import type { EligibleCourseSummary, EnrolledSectionSummary } from '@/client';
 import { getEligibleCoursesOptions } from '@/client/@tanstack/react-query.gen';
-import { useCurrentStudentId } from '@/hooks/useCurrentStudentId';
 import { describeError } from '@/lib/errors';
 import { groupBySemester, type SemesterGroup } from '@/lib/groupBySemester';
 
@@ -25,8 +24,7 @@ export type UseEligibleCourses = {
 
 /** The student's eligible courses as a screen state: data access, derivation and retry. */
 export function useEligibleCourses(): UseEligibleCourses {
-  const studentId = useCurrentStudentId();
-  const query = useQuery(getEligibleCoursesOptions({ path: { studentId } }));
+  const query = useQuery(getEligibleCoursesOptions());
 
   if (query.isPending) {
     return { studentLabel: undefined, state: { status: 'loading' } };
