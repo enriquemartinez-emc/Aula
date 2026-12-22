@@ -27,6 +27,12 @@ describe('describeError', () => {
     expect(describeError({ code: 'CourseNotFound' })).toBe(
       'Some of those courses no longer exist.',
     );
+    expect(describeError({ code: 'SectionNotFound' })).toBe(
+      'One of those sections no longer exists.',
+    );
+    expect(describeError({ code: 'DuplicateCourse' })).toBe(
+      'A course was picked twice. Remove one and try again.',
+    );
   });
 
   it('falls back for an unknown rejection code', () => {

@@ -5,6 +5,8 @@ const REJECTION_MESSAGES: Record<string, string> = {
   StudentNotFound: "We couldn't find your student record.",
   NoCoursesRequested: 'Add at least one course to your timetable first.',
   CourseNotFound: 'Some of those courses no longer exist.',
+  SectionNotFound: 'One of those sections no longer exists.',
+  DuplicateCourse: 'A course was picked twice. Remove one and try again.',
 };
 
 const FALLBACK_MESSAGE = 'Something went wrong. Please try again.';

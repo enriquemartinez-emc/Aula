@@ -1,4 +1,4 @@
-import { CalendarDaysIcon, LibraryBigIcon } from 'lucide-react';
+import { CalendarDaysIcon } from 'lucide-react';
 import type { NavGroup } from './lib/resolveNavigation';
 
 // Add a page to the sidebar by adding an item here (and its route in app/router.tsx).
@@ -6,9 +6,6 @@ import type { NavGroup } from './lib/resolveNavigation';
 export const navigation: readonly NavGroup[] = [
   {
     title: 'Enrollment',
-    items: [
-      { title: 'Eligible courses', to: '/courses', icon: LibraryBigIcon },
-      { title: 'Timetable', to: '/timetable', icon: CalendarDaysIcon },
-    ],
+    items: [{ title: 'Timetable', to: '/timetable', icon: CalendarDaysIcon }],
   },
 ];

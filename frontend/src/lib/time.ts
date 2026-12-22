@@ -13,3 +13,9 @@ export function formatTime(time: string): string {
 export function formatHour(hour: number): string {
   return `${String(hour).padStart(2, '0')}:00`;
 }
+
+/** "14:00:00" becomes "14", and "14:30:00" stays "14:30": short enough for a chip. */
+export function formatTimeCompact(time: string): string {
+  const [hours = '', minutes = ''] = formatTime(time).split(':');
+  return minutes === '00' ? String(Number(hours)) : formatTime(time);
+}

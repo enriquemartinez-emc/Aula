@@ -1,5 +1,4 @@
 import { createBrowserRouter, Navigate } from 'react-router';
-import { EligibleCoursesPage } from '@/features/eligible-courses/ui/EligibleCoursesPage';
 import { AppLoading } from './layout/ui/AppLoading';
 import { AppShell } from './layout/ui/AppShell';
 import { NotFound } from './layout/ui/NotFound';
@@ -18,8 +17,7 @@ export const router = createBrowserRouter([
         // Pathless: a failing page renders its error inside the shell.
         errorElement: <RouteError />,
         children: [
-          { index: true, element: <Navigate to="/courses" replace /> },
-          { path: 'courses', element: <EligibleCoursesPage /> },
+          { index: true, element: <Navigate to="/timetable" replace /> },
           {
             path: 'timetable',
             // Loaded on demand: keeps @dnd-kit out of the first bundle.

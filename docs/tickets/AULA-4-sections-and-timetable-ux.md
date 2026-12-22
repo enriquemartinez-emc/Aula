@@ -3,7 +3,7 @@
 |  |  |
 | --- | --- |
 | **Type** | Story |
-| **Status** | AGREED |
+| **Status** | IMPLEMENTED |
 | **Size** | L (about two days: model and migration, API, frontend rework) |
 | **Slice** | changes `GetEligibleCourses` and `ConfirmEnrollment`; frontend `timetable` feature rewritten, `eligible-courses` feature deleted |
 | **Depends on** | AULA-1, AULA-2, AULA-3 (AULA-3 is not merged yet; this builds on its branch) |

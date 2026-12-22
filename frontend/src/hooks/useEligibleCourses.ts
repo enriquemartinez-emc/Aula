@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import type { EligibleCourseSummary } from '@/client';
+import type { EligibleCourseSummary, EnrolledSectionSummary } from '@/client';
 import { getEligibleCoursesOptions } from '@/client/@tanstack/react-query.gen';
 import { useCurrentStudentId } from '@/hooks/useCurrentStudentId';
 import { describeError } from '@/lib/errors';
@@ -8,12 +8,13 @@ import { groupBySemester, type SemesterGroup } from '@/lib/groupBySemester';
 export type EligibleCoursesState =
   | { status: 'loading' }
   | { status: 'error'; message: string; isRetrying: boolean; retry: () => void }
-  | { status: 'empty' }
   | {
       status: 'ready';
-      /** Every eligible course, in the API's order. */
+      /** Every eligible course, in the API's order. Can be empty. */
       courses: EligibleCourseSummary[];
       groups: SemesterGroup<EligibleCourseSummary>[];
+      /** Courses the student is already enrolled in. */
+      enrolled: EnrolledSectionSummary[];
     };
 
 export type UseEligibleCourses = {
@@ -43,15 +44,15 @@ export function useEligibleCourses(): UseEligibleCourses {
     };
   }
 
-  const { student, courses } = query.data;
-  const studentLabel = `${student.name} · Semester ${student.currentSemester}`;
-
-  if (courses.length === 0) {
-    return { studentLabel, state: { status: 'empty' } };
-  }
+  const { student, courses, enrolled } = query.data;
 
   return {
-    studentLabel,
-    state: { status: 'ready', courses, groups: groupBySemester(courses) },
+    studentLabel: `${student.name} · Semester ${student.currentSemester}`,
+    state: {
+      status: 'ready',
+      courses,
+      groups: groupBySemester(courses),
+      enrolled,
+    },
   };
 }

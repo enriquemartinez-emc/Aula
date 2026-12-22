@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatMeetings } from './formatMeetings';
+import { formatMeetings, formatMeetingsCompact } from './formatMeetings';
 
 describe('formatMeetings', () => {
   it('returns an empty string for no meetings', () => {
@@ -28,5 +28,25 @@ describe('formatMeetings', () => {
         { day: 'Wednesday', start: '17:00:00', end: '19:00:00' },
       ]),
     ).toBe('Tue 16:00–18:00 · Wed 17:00–19:00');
+  });
+});
+
+describe('formatMeetingsCompact', () => {
+  it('shortens round hours', () => {
+    expect(
+      formatMeetingsCompact([
+        { day: 'Monday', start: '14:00:00', end: '16:00:00' },
+        { day: 'Wednesday', start: '14:00:00', end: '16:00:00' },
+      ]),
+    ).toBe('Mon, Wed 14–16');
+  });
+
+  it('keeps minutes and joins distinct ranges', () => {
+    expect(
+      formatMeetingsCompact([
+        { day: 'Tuesday', start: '16:30:00', end: '18:00:00' },
+        { day: 'Wednesday', start: '17:00:00', end: '19:00:00' },
+      ]),
+    ).toBe('Tue 16:30–18 · Wed 17–19');
   });
 });
