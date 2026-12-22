@@ -30,7 +30,7 @@ export function CourseRow({
       {...dragProps}
       aria-label={course.name}
       className={cn(
-        'relative overflow-hidden rounded-xl border bg-card py-2.5 pr-2.5 pl-4 shadow-sm',
+        'rounded-xl border bg-card p-2.5 shadow-sm',
         'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
         row.canDrag
           ? 'cursor-grab transition hover:-translate-y-0.5 hover:shadow-md'
@@ -38,19 +38,19 @@ export function CourseRow({
         isDragging && 'opacity-40',
       )}
     >
-      <span
-        aria-hidden
-        className={cn(
-          'absolute inset-y-0 left-0 w-1.5',
-          courseColor(course.id).stripe,
-        )}
-      />
-
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-sm font-semibold">{course.name}</h3>
-          <p className="text-xs text-muted-foreground">
-            {course.code} · {course.credits} cr
+          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span
+              className={cn(
+                'rounded-md px-1.5 py-0.5 font-medium',
+                courseColor(course.id).tag,
+              )}
+            >
+              {course.code}
+            </span>
+            {course.credits} cr
           </p>
         </div>
         <SeatBadge seatsLeft={course.seatsLeft} />

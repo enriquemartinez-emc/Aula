@@ -7,8 +7,8 @@ describe('courseColor', () => {
   });
 
   it('tells six consecutive courses apart', () => {
-    const stripes = [1, 2, 3, 4, 5, 6].map((id) => courseColor(id).stripe);
+    const tags = [1, 2, 3, 4, 5, 6].map((id) => courseColor(id).tag);
 
-    expect(new Set(stripes).size).toBe(6);
+    expect(new Set(tags).size).toBe(6);
   });
 });
