@@ -5,7 +5,7 @@ namespace Aula.Api.Shared.Persistence;
 
 public static class DatabaseInitializer
 {
-    /// <summary>Development only: applies migrations and seeds the demo curriculum once.</summary>
+    /// <summary>For development and demos: applies migrations and seeds the demo curriculum once.</summary>
     public static async Task InitializeDatabaseAsync(this WebApplication app)
     {
         await using var scope = app.Services.CreateAsyncScope();

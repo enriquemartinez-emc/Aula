@@ -165,7 +165,7 @@ public static class SeedData
         ),
     ];
 
-    /// <summary>Password of the seeded accounts. Demo data only: the seeder runs in Development alone.</summary>
+    /// <summary>Password of the seeded accounts. Demo data only: seeding runs in Development, or when Database:SeedDemoData is on.</summary>
     public const string DemoPassword = "aula-demo-2026";
 
     /// <summary>The single demo student (Id 1 on a fresh database). Every eligibility rule applies to her history.</summary>

@@ -50,6 +50,12 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference();
+}
+
+// Development always prepares its database. Anywhere else it has to be asked for: seeding creates an
+// account with a public password.
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:SeedDemoData"))
+{
     await app.InitializeDatabaseAsync();
 }
 
@@ -64,5 +70,10 @@ app.MapDropCourse();
 app.MapDefaultEndpoints();
 
 app.UseFileServer();
+
+// The frontend routes on the client, so reloading one of its pages must still get index.html.
+// An unknown API path stays a 404 instead of getting that page.
+app.MapFallback("/api/{**path}", () => TypedResults.NotFound());
+app.MapFallbackToFile("index.html");
 
 app.Run();
