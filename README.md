@@ -10,9 +10,11 @@ limited and taken atomically.
 
 ## Try it
 
-You only need [Docker](https://docs.docker.com/get-docker/).
+You only need Git and [Docker](https://docs.docker.com/get-docker/).
 
 ```bash
+git clone https://github.com/enriquemartinez-emc/Aula.git
+cd Aula
 docker compose up --build
 ```
 
@@ -61,3 +63,7 @@ addresses. Its database is recreated and seeded on each run, with the same demo 
 
 The architecture, layout and conventions are in [AGENTS.md](AGENTS.md). Each feature was agreed as a
 ticket first, in [docs/tickets](docs/tickets).
+
+## License
+
+[MIT](LICENSE). The agent skills in `.claude/skills` come from other projects and keep their own licenses.
