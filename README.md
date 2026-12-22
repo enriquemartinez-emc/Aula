@@ -28,6 +28,8 @@ Then open <http://localhost:8080> and sign in. Every demo account has the passwo
 | `carla@aula.test` | Student, semester 1 | The timetable |
 | `admin@aula.test` | Admin | Students: record grades and move them to the next semester |
 
+The admin's list has 40 students: these three and 37 more.
+
 Your changes are kept between runs. To start over with fresh demo data:
 
 ```bash

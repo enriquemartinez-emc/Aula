@@ -41,7 +41,7 @@ public static class DatabaseInitializer
                 Credits = seed.Credits,
                 Semester = seed.Semester,
                 MaxCapacity = seed.MaxCapacity,
-                EnrolledCount = seed.EnrolledCount,
+                EnrolledCount = SeedData.SeatsTaken(seed),
                 Sections =
                 [
                     .. seed.Sections.Select(section => new CourseSection
@@ -73,6 +73,8 @@ public static class DatabaseInitializer
 
         // One save each, so ids follow the seeding order.
         db.Courses.AddRange(courses.Values);
+        // Hashed once: the demo accounts share a password, and hashing is deliberately slow.
+        var passwordHash = Passwords.Hash(SeedData.DemoPassword);
         foreach (var seed in SeedData.Students)
         {
             db.Students.Add(
@@ -80,7 +82,7 @@ public static class DatabaseInitializer
                 {
                     Name = seed.Name,
                     Email = seed.Email,
-                    PasswordHash = Passwords.Hash(SeedData.DemoPassword),
+                    PasswordHash = passwordHash,
                     CurrentSemester = seed.CurrentSemester,
                     Records =
                     [

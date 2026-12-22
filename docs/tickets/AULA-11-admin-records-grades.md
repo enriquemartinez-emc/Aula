@@ -31,8 +31,8 @@ their next semester, so they can enroll in what comes next.
 5. **Grades are final.** The screen asks for confirmation. Correcting one is left out, because undoing a pass
    could invalidate later enrollments.
 6. **The admin sets the student's current semester.** Without this, semester 4 courses can never be reached.
-7. **Demo data:** an admin, `admin@aula.test`, with the same public demo password, and two more students with
-   enrolled courses. The admin is also added to a database that was seeded before.
+7. **Demo data:** an admin, `admin@aula.test`, with the same public demo password, and 39 students besides
+   Ana, so the list has pages. The admin is also added to a database that was seeded before.
 
 ## Scope
 

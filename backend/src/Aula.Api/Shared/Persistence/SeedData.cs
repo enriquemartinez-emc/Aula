@@ -38,8 +38,8 @@ public static class SeedData
 
     /// <summary>
     /// Every course is offered in two sections: A is the first, B the alternative. Capacities are per course;
-    /// <c>EnrolledCount</c> includes students the demo doesn't model (EST201's 18 includes Ana), and ALG201 is
-    /// deliberately full.
+    /// <c>EnrolledCount</c> includes Ana, Ben, Carla and students the demo doesn't model, but not the
+    /// classmates (see <see cref="SeatsTaken"/>). ALG201 is deliberately full.
     /// </summary>
     public static IReadOnlyList<SeedCourse> Courses { get; } =
     [
@@ -206,10 +206,97 @@ public static class SeedData
             EnrolledCodes: ["MAT101", "PRG101", "ING101"]
         );
 
+    // Declared before Classmates, which is built from it: static initializers run in order.
+    private static readonly string[] ClassmateNames =
+    [
+        "Diego Alvarez",
+        "Elena Brooks",
+        "Farid Haddad",
+        "Grace Okoye",
+        "Hugo Lindqvist",
+        "Ines Carvalho",
+        "Jonas Weber",
+        "Keiko Tanaka",
+        "Liam Doyle",
+        "Mariam Yusuf",
+        "Nikolai Petrov",
+        "Olivia Grant",
+        "Pablo Serrano",
+        "Quynh Tran",
+        "Rafael Souza",
+        "Sofia Ricci",
+        "Tariq Aziz",
+        "Uma Nair",
+        "Victor Hale",
+        "Wanjiru Kamau",
+        "Ximena Torres",
+        "Yusuf Demir",
+        "Zofia Kowalska",
+        "Aaron Blake",
+        "Bianca Moreau",
+        "Caleb Novak",
+        "Dalia Mansour",
+        "Emil Hansen",
+        "Freya Sinclair",
+        "Gael Dubois",
+        "Hana Kim",
+        "Ivan Horvat",
+        "Julia Becker",
+        "Kofi Mensah",
+        "Lucia Ferrari",
+        "Mateo Ibarra",
+        "Nora Fischer",
+    ];
+
+    /// <summary>
+    /// The rest of the school, enough for the admin's list to have pages. Spread over the four semesters,
+    /// with a full load, a lighter one or nothing to grade. None takes ALG201, which stays full.
+    /// </summary>
+    public static IReadOnlyList<SeedStudent> Classmates { get; } =
+    [.. ClassmateNames.Select(Classmate)];
+
     /// <summary>In seeding order, so Ana keeps Id 1.</summary>
-    public static IReadOnlyList<SeedStudent> Students => [Ana, Ben, Carla];
+    public static IReadOnlyList<SeedStudent> Students => [Ana, Ben, Carla, .. Classmates];
+
+    /// <summary>Seats taken once everyone is seeded.</summary>
+    public static int SeatsTaken(SeedCourse course) =>
+        course.EnrolledCount
+        + Classmates.Count(student => student.EnrolledCodes.Contains(course.Code));
 
     public static SeedAdmin Admin { get; } = new(Name: "Aula Admin", Email: "admin@aula.test");
+
+    private static SeedStudent Classmate(string name, int index)
+    {
+        var semester = index % 4 + 1;
+        string[] firstYear = ["MAT101", "PRG101", "ING101"];
+        string[] secondYear = [.. firstYear, "MAT102", "PRG102"];
+
+        (string[] Passed, string[] Full, string[] Light) history = semester switch
+        {
+            1 => ([], firstYear, ["MAT101", "PRG101"]),
+            2 => (firstYear, ["MAT102", "PRG102", "FIS101"], ["MAT102", "PRG102"]),
+            3 => (secondYear, ["EST201", "BDD201", "FIS101"], ["BDD201"]),
+            _ => (
+                [.. secondYear, "FIS101", "EST201", "BDD201", "ALG201"],
+                ["SOF301", "WEB301"],
+                ["WEB301"]
+            ),
+        };
+
+        return new SeedStudent(
+            name,
+            Email: $"{name.Replace(' ', '.').ToLowerInvariant()}@aula.test",
+            semester,
+            history.Passed,
+            FailedCodes: [],
+            EnrolledCodes: (index / 4 % 3) switch
+            {
+                0 => history.Full,
+                1 => history.Light,
+                _ => [],
+            }
+        );
+    }
 
     private static SeedSection[] Offered(
         IReadOnlyList<SeedMeeting> sectionA,
