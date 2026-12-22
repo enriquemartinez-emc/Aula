@@ -8,6 +8,7 @@
     <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.2" />
     <PackageVersion Include="Aspire.Hosting.JavaScript" Version="17.0.2" />
     <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="17.0.2" />
+    <PackageVersion Include="Aspire.Hosting.Testing" Version="17.0.2" />
     <PackageVersion Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="17.0.2" />
   </ItemGroup>
   <ItemGroup Label="ASP.NET Core, EF Core and API docs">
@@ -23,6 +24,10 @@
     <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.18.0" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.18.0" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.18.0" />
+  </ItemGroup>
+  <ItemGroup Label="Security pins: transitive packages held at a fixed version">
+    <!-- GHSA-r5w3-c3gf-w53h, pulled in by Aspire.Hosting. Remove once Aspire requires 18.1.2 or later. -->
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
   <ItemGroup Label="Testing">
     <PackageVersion Include="xunit.v3" Version="4.0.4" />

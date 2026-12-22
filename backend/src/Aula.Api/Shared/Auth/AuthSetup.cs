@@ -41,6 +41,8 @@ public static class AuthSetup
 
         services.AddAuthorization();
 
+        var loginAttempts = builder.Configuration.GetValue("Auth:LoginAttemptsPerMinute", 10);
+
         services.AddRateLimiter(options =>
         {
             options.AddPolicy(LoginRateLimitPolicy, context =>
@@ -48,7 +50,7 @@ public static class AuthSetup
                     context.Connection.RemoteIpAddress?.ToString() ?? string.Empty,
                     _ => new FixedWindowRateLimiterOptions
                     {
-                        PermitLimit = 10,
+                        PermitLimit = loginAttempts,
                         Window = TimeSpan.FromMinutes(1),
                     }
                 )
