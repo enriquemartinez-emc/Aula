@@ -2,7 +2,7 @@ using Aula.Api.Shared.Auth;
 
 namespace Aula.Api.Features.Auth.Login;
 
-public sealed record StudentCredential(int StudentId, string PasswordHash);
+public sealed record Credential(int AccountId, Role Role, string PasswordHash);
 
 public abstract record LoginOutcome
 {
@@ -10,9 +10,15 @@ public abstract record LoginOutcome
 
     public sealed record Authenticated : LoginOutcome
     {
-        internal Authenticated(int studentId) => StudentId = studentId;
+        internal Authenticated(int accountId, Role role)
+        {
+            AccountId = accountId;
+            Role = role;
+        }
 
-        public int StudentId { get; }
+        public int AccountId { get; }
+
+        public Role Role { get; }
     }
 
     public sealed record InvalidCredentials : LoginOutcome;
@@ -28,7 +34,7 @@ public static class CredentialRules
 
     public static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
 
-    public static LoginOutcome Verify(StudentCredential? credential, string password)
+    public static LoginOutcome Verify(Credential? credential, string password)
     {
         if (password.Length is 0 or > MaxPasswordLength)
         {
@@ -38,7 +44,7 @@ public static class CredentialRules
         var matches = Passwords.Matches(credential?.PasswordHash ?? DecoyHash, password);
 
         return credential is not null && matches
-            ? new LoginOutcome.Authenticated(credential.StudentId)
+            ? new LoginOutcome.Authenticated(credential.AccountId, credential.Role)
             : new LoginOutcome.InvalidCredentials();
     }
 }

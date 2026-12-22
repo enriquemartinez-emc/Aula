@@ -3,8 +3,8 @@
 import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { changeSection, confirmEnrollment, dropCourse, getCurrentStudent, getEligibleCourses, login, logout, type Options } from '../sdk.gen';
-import type { ChangeSectionData, ChangeSectionError, ChangeSectionResponse, ConfirmEnrollmentData, ConfirmEnrollmentError, ConfirmEnrollmentResponse2, DropCourseData, DropCourseError, DropCourseResponse, GetCurrentStudentData, GetCurrentStudentError, GetCurrentStudentResponse2, GetEligibleCoursesData, GetEligibleCoursesError, GetEligibleCoursesResponse2, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse } from '../types.gen';
+import { changeSection, confirmEnrollment, dropCourse, getCurrentUser, getEligibleCourses, getStudents, login, logout, type Options, recordGrade, setSemester } from '../sdk.gen';
+import type { ChangeSectionData, ChangeSectionError, ChangeSectionResponse, ConfirmEnrollmentData, ConfirmEnrollmentError, ConfirmEnrollmentResponse2, DropCourseData, DropCourseError, DropCourseResponse, GetCurrentUserData, GetCurrentUserError, GetCurrentUserResponse2, GetEligibleCoursesData, GetEligibleCoursesError, GetEligibleCoursesResponse2, GetStudentsData, GetStudentsError, GetStudentsResponse2, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, RecordGradeData, RecordGradeError, RecordGradeResponse, SetSemesterData, SetSemesterError, SetSemesterResponse } from '../types.gen';
 
 /**
  * Sign in with email and password
@@ -73,14 +73,14 @@ const createQueryKey = <TOptions extends Options>(id: string, options?: TOptions
     return [params];
 };
 
-export const getCurrentStudentQueryKey = (options?: Options<GetCurrentStudentData>) => createQueryKey('getCurrentStudent', options);
+export const getCurrentUserQueryKey = (options?: Options<GetCurrentUserData>) => createQueryKey('getCurrentUser', options);
 
 /**
- * The signed-in student
+ * The signed-in student or admin
  */
-export const getCurrentStudentOptions = (options?: Options<GetCurrentStudentData>) => queryOptions<GetCurrentStudentResponse2, GetCurrentStudentError, GetCurrentStudentResponse2, ReturnType<typeof getCurrentStudentQueryKey>>({
+export const getCurrentUserOptions = (options?: Options<GetCurrentUserData>) => queryOptions<GetCurrentUserResponse2, GetCurrentUserError, GetCurrentUserResponse2, ReturnType<typeof getCurrentUserQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
-        const { data } = await getCurrentStudent({
+        const { data } = await getCurrentUser({
             ...options,
             ...queryKey[0],
             signal,
@@ -88,7 +88,7 @@ export const getCurrentStudentOptions = (options?: Options<GetCurrentStudentData
         });
         return data;
     },
-    queryKey: getCurrentStudentQueryKey(options)
+    queryKey: getCurrentUserQueryKey(options)
 });
 
 export const getEligibleCoursesQueryKey = (options?: Options<GetEligibleCoursesData>) => createQueryKey('getEligibleCourses', options);
@@ -150,6 +150,58 @@ export const changeSectionMutation = (options?: Partial<Options<ChangeSectionDat
     const mutationOptions: UseMutationOptions<ChangeSectionResponse, ChangeSectionError, Options<ChangeSectionData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await changeSection({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getStudentsQueryKey = (options?: Options<GetStudentsData>) => createQueryKey('getStudents', options);
+
+/**
+ * Every student with their semester and enrolled courses
+ */
+export const getStudentsOptions = (options?: Options<GetStudentsData>) => queryOptions<GetStudentsResponse2, GetStudentsError, GetStudentsResponse2, ReturnType<typeof getStudentsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getStudents({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getStudentsQueryKey(options)
+});
+
+/**
+ * Pass or fail an enrolled course, ending the enrollment
+ */
+export const recordGradeMutation = (options?: Partial<Options<RecordGradeData>>): UseMutationOptions<RecordGradeResponse, RecordGradeError, Options<RecordGradeData>> => {
+    const mutationOptions: UseMutationOptions<RecordGradeResponse, RecordGradeError, Options<RecordGradeData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await recordGrade({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Move a student forward to a later semester
+ */
+export const setSemesterMutation = (options?: Partial<Options<SetSemesterData>>): UseMutationOptions<SetSemesterResponse, SetSemesterError, Options<SetSemesterData>> => {
+    const mutationOptions: UseMutationOptions<SetSemesterResponse, SetSemesterError, Options<SetSemesterData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await setSemester({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

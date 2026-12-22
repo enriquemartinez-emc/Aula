@@ -24,7 +24,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useNavUser } from '../hooks/useNavUser';
 
-/** Bottom of the sidebar: the student, with a menu to switch theme or sign out. */
+/** Bottom of the sidebar: who is signed in, with a menu to switch theme or sign out. */
 export function NavUser() {
   const user = useNavUser();
 

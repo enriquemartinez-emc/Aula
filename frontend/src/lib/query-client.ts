@@ -4,15 +4,18 @@ import {
   QueryCache,
   QueryClient,
 } from '@tanstack/react-query';
-import { getCurrentStudentQueryKey } from '@/client/@tanstack/react-query.gen';
-import { isNotAuthenticated, parseRejection } from './errors';
+import { getCurrentUserQueryKey } from '@/client/@tanstack/react-query.gen';
+import { isSessionOutdated, parseRejection } from './errors';
 
-const sessionKey = getCurrentStudentQueryKey();
+const sessionKey = getCurrentUserQueryKey();
 const sessionHash = hashKey(sessionKey);
 
-/** Any request refused for lack of a session re-checks the session, which sends the student to sign in. */
+/**
+ * A request refused because of the session re-checks it, which sends the user to sign in, or to their own
+ * screen if another tab signed in with the other role.
+ */
 function recheckSession(error: unknown) {
-  if (isNotAuthenticated(error)) {
+  if (isSessionOutdated(error)) {
     void queryClient.invalidateQueries({ queryKey: sessionKey });
   }
 }

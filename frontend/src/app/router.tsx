@@ -1,9 +1,10 @@
-import { createBrowserRouter, Navigate } from 'react-router';
+import { createBrowserRouter } from 'react-router';
 import { LoginPage } from '@/features/auth/ui/LoginPage';
 import { AppLoading } from './layout/ui/AppLoading';
 import { AppShell } from './layout/ui/AppShell';
 import { NotFound } from './layout/ui/NotFound';
 import { RequireSession } from './layout/ui/RequireSession';
+import { HomeRedirect, RequireRole } from './layout/ui/RoleRoutes';
 import { RouteError } from './layout/ui/RouteError';
 
 export const router = createBrowserRouter([
@@ -24,15 +25,33 @@ export const router = createBrowserRouter([
         // Pathless: a failing page renders its error inside the shell.
         errorElement: <RouteError />,
         children: [
-          { index: true, element: <Navigate to="/timetable" replace /> },
+          { index: true, element: <HomeRedirect /> },
           {
-            path: 'timetable',
-            // Loaded on demand: keeps @dnd-kit out of the first bundle.
-            lazy: async () => {
-              const { TimetablePage } =
-                await import('@/features/timetable/ui/TimetablePage');
-              return { Component: TimetablePage };
-            },
+            element: <RequireRole role="Student" />,
+            children: [
+              {
+                path: 'timetable',
+                // Loaded on demand: keeps @dnd-kit out of the first bundle.
+                lazy: async () => {
+                  const { TimetablePage } =
+                    await import('@/features/timetable/ui/TimetablePage');
+                  return { Component: TimetablePage };
+                },
+              },
+            ],
+          },
+          {
+            element: <RequireRole role="Admin" />,
+            children: [
+              {
+                path: 'admin/students',
+                lazy: async () => {
+                  const { StudentsPage } =
+                    await import('@/features/admin/ui/StudentsPage');
+                  return { Component: StudentsPage };
+                },
+              },
+            ],
           },
           { path: '*', element: <NotFound /> },
         ],

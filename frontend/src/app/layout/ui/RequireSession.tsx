@@ -6,7 +6,7 @@ import { useSession } from '@/hooks/useSession';
 import { describeError } from '@/lib/errors';
 import { AppLoading } from './AppLoading';
 
-/** Shows its children to a signed-in student; anyone else goes to the login screen. */
+/** Shows its children to a signed-in user; anyone else goes to the login screen. */
 export function RequireSession({ children }: { children: ReactNode }) {
   const { session, retry } = useSession();
 

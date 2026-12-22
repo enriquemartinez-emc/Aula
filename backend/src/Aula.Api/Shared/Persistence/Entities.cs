@@ -19,6 +19,17 @@ public sealed class Student
     public List<CourseRecord> Records { get; set; } = [];
 }
 
+/// <summary>Staff account that records grades. Separate from students, so no student field is meaningless.</summary>
+public sealed class Admin
+{
+    public int Id { get; set; }
+    public required string Name { get; set; }
+
+    /// <summary>Sign-in name, stored lower-case.</summary>
+    public required string Email { get; set; }
+    public required string PasswordHash { get; set; }
+}
+
 public sealed class Course
 {
     public int Id { get; set; }

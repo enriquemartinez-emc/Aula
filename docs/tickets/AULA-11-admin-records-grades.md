@@ -3,7 +3,7 @@
 |  |  |
 | --- | --- |
 | **Type** | Story |
-| **Status** | APPROVED |
+| **Status** | IMPLEMENTED |
 | **Size** | L |
 | **Slice** | new `Admin` area; role in the session; frontend `admin` feature |
 | **Depends on** | AULA-10 |
@@ -45,6 +45,9 @@ their next semester, so they can enroll in what comes next.
 - Frontend: an admin lands on a Students screen (ui-sdk) and doesn't see the timetable; a student never sees
   the admin screen.
 - Unit tests for the grading and semester rules; integration tests for the role checks and the seat release.
+- The current-user slice is renamed `GetCurrentUser`, since it now answers for admins too.
+- The API refuses enum values sent as numbers, so an unknown grade can't be stored.
+- The "page not found" button leads to `/`; it pointed to a screen that no longer exists.
 
 **Rejections**
 

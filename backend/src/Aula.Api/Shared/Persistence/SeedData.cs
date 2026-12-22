@@ -25,6 +25,8 @@ public sealed record SeedStudent(
     IReadOnlyList<string> EnrolledCodes
 );
 
+public sealed record SeedAdmin(string Name, string Email);
+
 /// <summary>Pure static seed definition. Shared by the seeder and the unit tests (no DB involved).</summary>
 public static class SeedData
 {
@@ -47,7 +49,8 @@ public static class SeedData
             6,
             1,
             [],
-            Offered(Weekly([Mon, Wed], 8, 10), Weekly([Tue, Thu], 16, 18))
+            Offered(Weekly([Mon, Wed], 8, 10), Weekly([Tue, Thu], 16, 18)),
+            EnrolledCount: 1
         ),
         new(
             "PRG101",
@@ -55,7 +58,8 @@ public static class SeedData
             6,
             1,
             [],
-            Offered(Weekly([Tue, Thu], 8, 10), Weekly([Mon, Wed], 12, 14))
+            Offered(Weekly([Tue, Thu], 8, 10), Weekly([Mon, Wed], 12, 14)),
+            EnrolledCount: 1
         ),
         new(
             "ING101",
@@ -63,7 +67,8 @@ public static class SeedData
             3,
             1,
             [],
-            Offered(Weekly([Fri], 8, 10), Weekly([Thu], 16, 18))
+            Offered(Weekly([Fri], 8, 10), Weekly([Thu], 16, 18)),
+            EnrolledCount: 1
         ),
         new(
             "MAT102",
@@ -71,7 +76,8 @@ public static class SeedData
             6,
             2,
             ["MAT101"],
-            Offered(Weekly([Mon, Wed], 10, 12), Weekly([Tue, Thu], 12, 14))
+            Offered(Weekly([Mon, Wed], 10, 12), Weekly([Tue, Thu], 12, 14)),
+            EnrolledCount: 1
         ),
         new(
             "PRG102",
@@ -79,7 +85,8 @@ public static class SeedData
             6,
             2,
             ["PRG101"],
-            Offered(Weekly([Tue, Thu], 10, 12), Weekly([Mon, Wed], 14, 16))
+            Offered(Weekly([Tue, Thu], 10, 12), Weekly([Mon, Wed], 14, 16)),
+            EnrolledCount: 1
         ),
         new(
             "FIS101",
@@ -178,6 +185,31 @@ public static class SeedData
             FailedCodes: ["FIS101"],
             EnrolledCodes: ["EST201"]
         );
+
+    public static SeedStudent Ben { get; } =
+        new(
+            Name: "Ben Okafor",
+            Email: "ben@aula.test",
+            CurrentSemester: 2,
+            PassedCodes: ["MAT101", "PRG101", "ING101"],
+            FailedCodes: [],
+            EnrolledCodes: ["MAT102", "PRG102"]
+        );
+
+    public static SeedStudent Carla { get; } =
+        new(
+            Name: "Carla Mendez",
+            Email: "carla@aula.test",
+            CurrentSemester: 1,
+            PassedCodes: [],
+            FailedCodes: [],
+            EnrolledCodes: ["MAT101", "PRG101", "ING101"]
+        );
+
+    /// <summary>In seeding order, so Ana keeps Id 1.</summary>
+    public static IReadOnlyList<SeedStudent> Students => [Ana, Ben, Carla];
+
+    public static SeedAdmin Admin { get; } = new(Name: "Aula Admin", Email: "admin@aula.test");
 
     private static SeedSection[] Offered(
         IReadOnlyList<SeedMeeting> sectionA,

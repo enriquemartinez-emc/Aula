@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { resolveSession } from './session';
+import { homePath, resolveSession } from './session';
 
 const ana = {
   id: 1,
   name: 'Ana Rivera',
   email: 'ana@aula.test',
+  role: 'Student' as const,
   currentSemester: 3,
 };
 const notAuthenticated = { code: 'NotAuthenticated' };
@@ -17,7 +18,7 @@ describe('resolveSession', () => {
   it('is signed in with a student', () => {
     expect(resolveSession(ana, null)).toEqual({
       status: 'signed-in',
-      student: ana,
+      user: ana,
     });
   });
 
@@ -41,5 +42,12 @@ describe('resolveSession', () => {
     expect(resolveSession(undefined, new TypeError('offline')).status).toBe(
       'unavailable',
     );
+  });
+});
+
+describe('homePath', () => {
+  it('sends each role to its own screen', () => {
+    expect(homePath('Student')).toBe('/timetable');
+    expect(homePath('Admin')).toBe('/admin/students');
   });
 });

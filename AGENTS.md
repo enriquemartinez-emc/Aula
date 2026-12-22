@@ -38,7 +38,7 @@ aula/
 │   │       ├── Shared/Domain/       # Shared pure primitives (TimeSlot, EligibilityRules)
 │   │       ├── Shared/Http/         # RejectionResponse and other HTTP-edge primitives
 │   │       ├── Shared/Persistence/  # AppDbContext, EF entities, migrations, seed data
-│   │       ├── Features/<Area>/<Area>Endpoints.cs # The area's route group (Auth: /api/auth, Enrollment: /api/me)
+│   │       ├── Features/<Area>/<Area>Endpoints.cs # The area's route group (Auth: /api/auth, Enrollment: /api/me, Admin: /api/admin)
 │       ├── Features/ApiEndpoints.cs  # Route table: one line per area
 │       └── Program.cs           # Composition root only: one line per concern
 │   └── tests/
@@ -55,13 +55,13 @@ aula/
 
 ## Architecture rules
 
-- **Vertical slices:** one folder per user action (`ConfirmEnrollment`, `GetEligibleCourses`, `DropCourse`, `SubmitGrades`), inside its area (`Auth`, `Enrollment`). No cross-slice dependencies, within an area or across; slices share only `Shared/Domain` primitives.
+- **Vertical slices:** one folder per user action (`ConfirmEnrollment`, `GetEligibleCourses`, `DropCourse`, `SubmitGrades`), inside its area (`Auth`, `Enrollment`, `Admin`). No cross-slice dependencies, within an area or across; slices share only `Shared/Domain` primitives.
 - **Functional Core (`*Validator.cs`, `*Rules.cs`):** pure static functions and immutable `record`s. No EF Core, HTTP, or serialization attributes.
 - **Valid-state modeling:** model each lifecycle state as its own type (`PassedCourse`, `EligibleCourse`, `Validated`). Valid-outcome records use `internal` constructors so invalid states can't be built outside the Functional Core.
 - **Typed rejections, zero magic strings:** rejection variants carry typed payloads. At the HTTP edge, map them to `RejectionResponse(string Code, object? Details = null)` using `nameof(Variant)` and the typed record.
 - **Imperative shell (`*Endpoint.cs`):** keep `Handle` linear: `Load -> Validate -> Pattern-match rejection -> Atomic commit`, returning `TypedResults`. Don't extract single-use helpers.
 - **Startup:** `Program.cs` only composes. Each concern's setup is an extension next to its code (`Shared/*/…Setup.cs`); slices map routes relative to their area's group, and each area maps itself in `<Area>Endpoints`.
-- **Auth:** cookie sessions. The student's own endpoints go in the `/api/me` group (`RequireSession()`) and read the student id from the claims (`user.GetStudentId()`), never from the client.
+- **Auth:** cookie sessions that carry a role. The student's own endpoints go in the `/api/me` group (`RequireStudent()`) and read the student id from the claims (`user.GetStudentId()`), never from the client. Staff endpoints go in `/api/admin` (`RequireAdmin()`), where a student id in the route is expected. Students and admins are separate tables, numbered separately, so never trust an account id without its role.
 - **EF Core boundary:** read with `.AsNoTracking().Select(...)` straight into immutable domain inputs. Never pass EF entities into the Functional Core.
 - **Seat capacity:** enforce with an atomic `UPDATE ... WHERE enrolled_count < max_capacity` inside the transaction.
 - **Frontend components render UI only.** No data fetching or business logic in components: state, data access and derivation live in custom hooks (`features/<feature>/hooks/`), pure helpers in `lib/` (unit-tested). A hook returns a view model (for example a discriminated `state`) that the component just renders.

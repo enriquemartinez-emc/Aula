@@ -6,12 +6,12 @@ using Aula.Api.Shared.Auth;
 
 namespace Aula.Api.Features.Enrollment;
 
-/// <summary>The signed-in student's courses and timetable. Everything here requires a session.</summary>
+/// <summary>The signed-in student's courses and timetable. Everything here requires a student.</summary>
 public static class EnrollmentEndpoints
 {
     public static IEndpointRouteBuilder MapEnrollment(this IEndpointRouteBuilder api)
     {
-        var me = api.MapGroup("/me").RequireSession();
+        var me = api.MapGroup("/me").RequireStudent();
         me.MapGetEligibleCourses();
         me.MapConfirmEnrollment();
         me.MapChangeSection();

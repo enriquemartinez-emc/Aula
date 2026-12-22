@@ -11,7 +11,7 @@ namespace Aula.UnitTests.Api;
 /// <summary>Builds the app from its own setup methods, without starting it or touching a database.</summary>
 public sealed class RouteTableTests
 {
-    private static IReadOnlyList<(string Route, bool NeedsSession)> Routes()
+    private static IReadOnlyList<(string Route, string Access)> Routes()
     {
         var builder = WebApplication.CreateBuilder();
         builder.Configuration["ConnectionStrings:aula"] = "Host=unused";
@@ -30,12 +30,18 @@ public sealed class RouteTableTests
                 .Select(endpoint =>
                     (
                         Route: $"{endpoint.Metadata.GetRequiredMetadata<IHttpMethodMetadata>().HttpMethods[0]} {endpoint.RoutePattern.RawText}",
-                        NeedsSession: endpoint.Metadata.GetMetadata<IAuthorizeData>() is not null
+                        Access: Access(endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>())
                     )
                 )
                 .OrderBy(route => route.Route, StringComparer.Ordinal),
         ];
     }
+
+    private static string Access(IReadOnlyList<IAuthorizeData> requirements) =>
+        requirements.Count == 0
+            ? "anyone"
+            : requirements.Select(r => r.Policy).SingleOrDefault(policy => policy is not null)
+                ?? "signed in";
 
     // A new endpoint has to be added here, which makes "who may call it" a deliberate choice.
     [Fact]
@@ -43,13 +49,19 @@ public sealed class RouteTableTests
     {
         Assert.Equal(
             [
-                ("DELETE /api/me/enrollments/{courseId:int}", true),
-                ("GET /api/auth/me", true),
-                ("GET /api/me/eligible-courses", true),
-                ("POST /api/auth/login", false),
-                ("POST /api/auth/logout", false),
-                ("POST /api/me/enrollments", true),
-                ("PUT /api/me/enrollments/{courseId:int}", true),
+                ("DELETE /api/me/enrollments/{courseId:int}", AuthSetup.StudentPolicy),
+                ("GET /api/admin/students", AuthSetup.AdminPolicy),
+                ("GET /api/auth/me", "signed in"),
+                ("GET /api/me/eligible-courses", AuthSetup.StudentPolicy),
+                ("POST /api/auth/login", "anyone"),
+                ("POST /api/auth/logout", "anyone"),
+                ("POST /api/me/enrollments", AuthSetup.StudentPolicy),
+                (
+                    "PUT /api/admin/students/{studentId:int}/grades/{courseId:int}",
+                    AuthSetup.AdminPolicy
+                ),
+                ("PUT /api/admin/students/{studentId:int}/semester", AuthSetup.AdminPolicy),
+                ("PUT /api/me/enrollments/{courseId:int}", AuthSetup.StudentPolicy),
             ],
             Routes()
         );

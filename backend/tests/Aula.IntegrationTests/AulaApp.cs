@@ -7,6 +7,8 @@ using Aula.Api.Shared.Auth;
 using Aula.Api.Shared.Persistence;
 using Aula.IntegrationTests;
 using Microsoft.EntityFrameworkCore;
+// The tests' own Admin namespace would otherwise hide the entity.
+using AdminAccount = Aula.Api.Shared.Persistence.Admin;
 
 [assembly: AssemblyFixture(typeof(AulaApp))]
 
@@ -56,7 +58,6 @@ public sealed class AulaApp : IAsyncLifetime
 
     public async Task<TestStudent> SignInNewStudentAsync()
     {
-        var ct = TestContext.Current.CancellationToken;
         var student = new Student
         {
             Name = "Test Student",
@@ -67,26 +68,49 @@ public sealed class AulaApp : IAsyncLifetime
 
         await using var db = new AppDbContext(_database);
         db.Students.Add(student);
-        await db.SaveChangesAsync(ct);
+        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
 
+        return new TestStudent(student.Id, student.Email, await SignInAsync(student.Email));
+    }
+
+    public async Task<TestAdmin> SignInNewAdminAsync()
+    {
+        var admin = new AdminAccount
+        {
+            Name = "Test Admin",
+            Email = $"{Guid.NewGuid():N}@aula.test",
+            PasswordHash = Passwords.Hash(SeedData.DemoPassword),
+        };
+
+        await using var db = new AppDbContext(_database);
+        db.Admins.Add(admin);
+        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        return new TestAdmin(admin.Id, await SignInAsync(admin.Email));
+    }
+
+    private async Task<HttpClient> SignInAsync(string email)
+    {
         var client = CreateClient();
         var response = await client.PostAsJsonAsync(
             "/api/auth/login",
-            new LoginRequest(student.Email, SeedData.DemoPassword),
-            ct
+            new LoginRequest(email, SeedData.DemoPassword),
+            TestContext.Current.CancellationToken
         );
         response.EnsureSuccessStatusCode();
 
-        return new TestStudent(student.Id, student.Email, client);
+        return client;
     }
 
     /// <summary>
-    /// A first-semester course with one two-hour section, so any student can take it. Courses enrolled
-    /// together need different days.
+    /// A course with one two-hour section. By default any student can take it. Courses enrolled together
+    /// need different days.
     /// </summary>
     public async Task<TestCourse> AddCourseAsync(
         int capacity = 30,
-        DayOfWeek day = DayOfWeek.Monday
+        DayOfWeek day = DayOfWeek.Monday,
+        int semester = 1,
+        TestCourse? requires = null
     )
     {
         var course = new Course
@@ -94,7 +118,7 @@ public sealed class AulaApp : IAsyncLifetime
             Code = $"T-{Guid.NewGuid():N}"[..12],
             Name = "Test Course",
             Credits = 3,
-            Semester = 1,
+            Semester = semester,
             MaxCapacity = capacity,
             Sections =
             [
@@ -115,6 +139,11 @@ public sealed class AulaApp : IAsyncLifetime
 
         await using var db = new AppDbContext(_database);
         db.Courses.Add(course);
+        if (requires is not null)
+        {
+            course.Prerequisites.Add(new CoursePrerequisite { PrerequisiteCourseId = requires.Id });
+        }
+
         await db.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         return new TestCourse(course.Id, course.Sections[0].Id);

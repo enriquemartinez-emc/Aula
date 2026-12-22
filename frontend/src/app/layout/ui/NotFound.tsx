@@ -16,12 +16,8 @@ export function NotFound() {
           The page you're looking for doesn't exist.
         </PageDescription>
       </PageHeader>
-      <Button
-        render={<Link to="/courses" />}
-        nativeButton={false}
-        variant="outline"
-      >
-        Back to your courses
+      <Button render={<Link to="/" />} nativeButton={false} variant="outline">
+        Back to the start
       </Button>
     </Page>
   );

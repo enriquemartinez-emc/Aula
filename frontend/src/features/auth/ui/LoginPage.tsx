@@ -19,7 +19,7 @@ export function LoginPage() {
             Sign in to Aula
           </h1>
           <p className="text-sm text-muted-foreground">
-            Use your student email.
+            Use your school email.
           </p>
         </header>
         <LoginForm />

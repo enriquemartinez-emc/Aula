@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { describeError, isNotAuthenticated, parseRejection } from './errors';
+import {
+  describeError,
+  isNotAuthenticated,
+  isSessionOutdated,
+  parseRejection,
+} from './errors';
 
 describe('parseRejection', () => {
   it('returns the typed rejection', () => {
@@ -17,7 +22,7 @@ describe('describeError', () => {
   it('maps a known rejection code to its message', () => {
     expect(
       describeError({ code: 'StudentNotFound', details: { studentId: 1 } }),
-    ).toBe("We couldn't find your student record.");
+    ).toBe("We couldn't find that student record.");
   });
 
   it('has copy for the enrollment rejections that carry no details', () => {
@@ -59,5 +64,13 @@ describe('isNotAuthenticated', () => {
     expect(isNotAuthenticated({ code: 'NotAuthenticated' })).toBe(true);
     expect(isNotAuthenticated({ code: 'InvalidCredentials' })).toBe(false);
     expect(isNotAuthenticated(new TypeError('offline'))).toBe(false);
+  });
+});
+
+describe('isSessionOutdated', () => {
+  it('covers a missing session and the wrong role', () => {
+    expect(isSessionOutdated({ code: 'NotAuthenticated' })).toBe(true);
+    expect(isSessionOutdated({ code: 'Forbidden' })).toBe(true);
+    expect(isSessionOutdated({ code: 'NotEnrolled' })).toBe(false);
   });
 });

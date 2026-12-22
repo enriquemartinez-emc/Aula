@@ -5,15 +5,16 @@ namespace Aula.UnitTests.Auth.Login;
 
 public sealed class CredentialRulesTests
 {
-    private static readonly StudentCredential Ana = new(7, Passwords.Hash("correct horse"));
+    private static readonly Credential Ana = new(7, Role.Student, Passwords.Hash("correct horse"));
 
     [Fact]
-    public void Right_password_authenticates_the_student()
+    public void Right_password_authenticates_the_account_with_its_role()
     {
         var outcome = CredentialRules.Verify(Ana, "correct horse");
 
         var authenticated = Assert.IsType<LoginOutcome.Authenticated>(outcome);
-        Assert.Equal(7, authenticated.StudentId);
+        Assert.Equal(7, authenticated.AccountId);
+        Assert.Equal(Role.Student, authenticated.Role);
     }
 
     [Theory]
@@ -40,7 +41,10 @@ public sealed class CredentialRulesTests
     {
         var password = new string('a', CredentialRules.MaxPasswordLength + 1);
 
-        var outcome = CredentialRules.Verify(new(7, Passwords.Hash(password)), password);
+        var outcome = CredentialRules.Verify(
+            new(7, Role.Admin, Passwords.Hash(password)),
+            password
+        );
 
         Assert.IsType<LoginOutcome.InvalidCredentials>(outcome);
     }

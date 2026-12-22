@@ -35,8 +35,13 @@ public static class LoginEndpoint
         var credential = await db
             .Students.AsNoTracking()
             .Where(student => student.Email == email)
-            .Select(student => new StudentCredential(student.Id, student.PasswordHash))
-            .SingleOrDefaultAsync(ct);
+            .Select(student => new Credential(student.Id, Role.Student, student.PasswordHash))
+            .SingleOrDefaultAsync(ct)
+            ?? await db
+                .Admins.AsNoTracking()
+                .Where(admin => admin.Email == email)
+                .Select(admin => new Credential(admin.Id, Role.Admin, admin.PasswordHash))
+                .SingleOrDefaultAsync(ct);
 
         // Validate
         var outcome = CredentialRules.Verify(credential, request.Password);
@@ -51,7 +56,9 @@ public static class LoginEndpoint
         }
 
         // Commit
-        await http.SignInAsync(StudentClaims.CreatePrincipal(authenticated.StudentId));
+        await http.SignInAsync(
+            SessionClaims.CreatePrincipal(authenticated.AccountId, authenticated.Role)
+        );
 
         return TypedResults.NoContent();
     }

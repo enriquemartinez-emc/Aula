@@ -4,8 +4,8 @@ import * as z from 'zod';
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ChangeSectionData, ChangeSectionErrors, ChangeSectionResponses, ConfirmEnrollmentData, ConfirmEnrollmentErrors, ConfirmEnrollmentResponses, DropCourseData, DropCourseErrors, DropCourseResponses, GetCurrentStudentData, GetCurrentStudentErrors, GetCurrentStudentResponses, GetEligibleCoursesData, GetEligibleCoursesErrors, GetEligibleCoursesResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutResponses } from './types.gen';
-import { zChangeSectionBody, zChangeSectionPath, zChangeSectionResponse, zConfirmEnrollmentBody, zConfirmEnrollmentResponse2, zDropCoursePath, zDropCourseResponse, zGetCurrentStudentResponse2, zGetEligibleCoursesResponse2, zLoginBody, zLoginResponse, zLogoutResponse } from './zod.gen';
+import type { ChangeSectionData, ChangeSectionErrors, ChangeSectionResponses, ConfirmEnrollmentData, ConfirmEnrollmentErrors, ConfirmEnrollmentResponses, DropCourseData, DropCourseErrors, DropCourseResponses, GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserResponses, GetEligibleCoursesData, GetEligibleCoursesErrors, GetEligibleCoursesResponses, GetStudentsData, GetStudentsErrors, GetStudentsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutResponses, RecordGradeData, RecordGradeErrors, RecordGradeResponses, SetSemesterData, SetSemesterErrors, SetSemesterResponses } from './types.gen';
+import { zChangeSectionBody, zChangeSectionPath, zChangeSectionResponse, zConfirmEnrollmentBody, zConfirmEnrollmentResponse2, zDropCoursePath, zDropCourseResponse, zGetCurrentUserResponse2, zGetEligibleCoursesResponse2, zGetStudentsResponse2, zLoginBody, zLoginResponse, zLogoutResponse, zRecordGradeBody, zRecordGradePath, zRecordGradeResponse, zSetSemesterBody, zSetSemesterPath, zSetSemesterResponse } from './zod.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -54,15 +54,15 @@ export const logout = <ThrowOnError extends boolean = false>(options?: Options<L
 });
 
 /**
- * The signed-in student
+ * The signed-in student or admin
  */
-export const getCurrentStudent = <ThrowOnError extends boolean = false>(options?: Options<GetCurrentStudentData, ThrowOnError>): RequestResult<GetCurrentStudentResponses, GetCurrentStudentErrors, ThrowOnError> => (options?.client ?? client).get<GetCurrentStudentResponses, GetCurrentStudentErrors, ThrowOnError>({
+export const getCurrentUser = <ThrowOnError extends boolean = false>(options?: Options<GetCurrentUserData, ThrowOnError>): RequestResult<GetCurrentUserResponses, GetCurrentUserErrors, ThrowOnError> => (options?.client ?? client).get<GetCurrentUserResponses, GetCurrentUserErrors, ThrowOnError>({
     requestValidator: async (data) => await z.object({
         body: z.never().optional(),
         path: z.never().optional(),
         query: z.never().optional()
     }).parseAsync(data),
-    responseValidator: async (data) => await zGetCurrentStudentResponse2.parseAsync(data),
+    responseValidator: async (data) => await zGetCurrentUserResponse2.parseAsync(data),
     url: '/api/auth/me',
     ...options
 });
@@ -124,6 +124,56 @@ export const changeSection = <ThrowOnError extends boolean = false>(options: Opt
     }).parseAsync(data),
     responseValidator: async (data) => await zChangeSectionResponse.parseAsync(data),
     url: '/api/me/enrollments/{courseId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Every student with their semester and enrolled courses
+ */
+export const getStudents = <ThrowOnError extends boolean = false>(options?: Options<GetStudentsData, ThrowOnError>): RequestResult<GetStudentsResponses, GetStudentsErrors, ThrowOnError> => (options?.client ?? client).get<GetStudentsResponses, GetStudentsErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: z.never().optional(),
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zGetStudentsResponse2.parseAsync(data),
+    url: '/api/admin/students',
+    ...options
+});
+
+/**
+ * Pass or fail an enrolled course, ending the enrollment
+ */
+export const recordGrade = <ThrowOnError extends boolean = false>(options: Options<RecordGradeData, ThrowOnError>): RequestResult<RecordGradeResponses, RecordGradeErrors, ThrowOnError> => (options.client ?? client).put<RecordGradeResponses, RecordGradeErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: zRecordGradeBody,
+        path: zRecordGradePath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zRecordGradeResponse.parseAsync(data),
+    url: '/api/admin/students/{studentId}/grades/{courseId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Move a student forward to a later semester
+ */
+export const setSemester = <ThrowOnError extends boolean = false>(options: Options<SetSemesterData, ThrowOnError>): RequestResult<SetSemesterResponses, SetSemesterErrors, ThrowOnError> => (options.client ?? client).put<SetSemesterResponses, SetSemesterErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: zSetSemesterBody,
+        path: zSetSemesterPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zSetSemesterResponse.parseAsync(data),
+    url: '/api/admin/students/{studentId}/semester',
     ...options,
     headers: {
         'Content-Type': 'application/json',

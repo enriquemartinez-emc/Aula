@@ -1,5 +1,7 @@
+using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Aula.Api.Shared.Http;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
 namespace Aula.Api.Shared.Auth;
@@ -7,6 +9,8 @@ namespace Aula.Api.Shared.Auth;
 public static class AuthSetup
 {
     public const string LoginRateLimitPolicy = "login";
+    public const string StudentPolicy = "student";
+    public const string AdminPolicy = "admin";
 
     /// <summary>Cookie sessions for the same-origin SPA: no tokens reach JavaScript.</summary>
     public static WebApplicationBuilder AddCookieSessions(this WebApplicationBuilder builder)
@@ -35,11 +39,26 @@ public static class AuthSetup
                 options.Events.OnRedirectToAccessDenied = context =>
                 {
                     context.Response.StatusCode = StatusCodes.Status403Forbidden;
-                    return Task.CompletedTask;
+                    return context.Response.WriteAsJsonAsync(
+                        new RejectionResponse(nameof(Forbidden))
+                    );
+                };
+
+                // A cookie from before sessions had a role: end it, so its owner signs in again.
+                options.Events.OnValidatePrincipal = async context =>
+                {
+                    if (context.Principal?.HasClaim(c => c.Type == ClaimTypes.Role) != true)
+                    {
+                        context.RejectPrincipal();
+                        await context.HttpContext.SignOutAsync();
+                    }
                 };
             });
 
-        services.AddAuthorization();
+        services
+            .AddAuthorizationBuilder()
+            .AddPolicy(StudentPolicy, policy => policy.RequireRole(nameof(Role.Student)))
+            .AddPolicy(AdminPolicy, policy => policy.RequireRole(nameof(Role.Admin)));
 
         var loginAttempts = builder.Configuration.GetValue("Auth:LoginAttemptsPerMinute", 10);
 
@@ -78,16 +97,32 @@ public static class AuthSetup
         return app;
     }
 
-    /// <summary>Requires a signed-in student and documents the 401 that comes otherwise.</summary>
+    /// <summary>Requires a signed-in account, of either role.</summary>
     public static TBuilder RequireSession<TBuilder>(this TBuilder builder)
         where TBuilder : IEndpointConventionBuilder =>
+        builder.RequireAuthorization().Rejects(StatusCodes.Status401Unauthorized);
+
+    public static TBuilder RequireStudent<TBuilder>(this TBuilder builder)
+        where TBuilder : IEndpointConventionBuilder => builder.RequireRole(StudentPolicy);
+
+    public static TBuilder RequireAdmin<TBuilder>(this TBuilder builder)
+        where TBuilder : IEndpointConventionBuilder => builder.RequireRole(AdminPolicy);
+
+    private static TBuilder RequireRole<TBuilder>(this TBuilder builder, string policy)
+        where TBuilder : IEndpointConventionBuilder =>
         builder
-            .RequireAuthorization()
-            .WithMetadata(
-                new ProducesResponseTypeMetadata(
-                    StatusCodes.Status401Unauthorized,
-                    typeof(RejectionResponse),
-                    ["application/json"]
-                )
-            );
+            .RequireAuthorization(policy)
+            .Rejects(StatusCodes.Status401Unauthorized)
+            .Rejects(StatusCodes.Status403Forbidden);
+
+    // Documents an answer the authorization middleware gives before the endpoint runs.
+    private static TBuilder Rejects<TBuilder>(this TBuilder builder, int statusCode)
+        where TBuilder : IEndpointConventionBuilder =>
+        builder.WithMetadata(
+            new ProducesResponseTypeMetadata(
+                statusCode,
+                typeof(RejectionResponse),
+                ["application/json"]
+            )
+        );
 }

@@ -5,6 +5,7 @@ namespace Aula.Api.Shared.Persistence;
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<Student> Students => Set<Student>();
+    public DbSet<Admin> Admins => Set<Admin>();
     public DbSet<Course> Courses => Set<Course>();
     public DbSet<CourseSection> CourseSections => Set<CourseSection>();
     public DbSet<CourseMeeting> CourseMeetings => Set<CourseMeeting>();
@@ -21,6 +22,13 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             student.ToTable(t =>
                 t.HasCheckConstraint("ck_students_semester", "\"CurrentSemester\" >= 1")
             );
+        });
+
+        modelBuilder.Entity<Admin>(admin =>
+        {
+            admin.Property(a => a.Name).HasMaxLength(200);
+            admin.Property(a => a.Email).HasMaxLength(254);
+            admin.HasIndex(a => a.Email).IsUnique();
         });
 
         modelBuilder.Entity<Course>(course =>

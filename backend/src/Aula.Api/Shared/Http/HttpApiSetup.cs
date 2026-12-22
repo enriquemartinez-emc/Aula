@@ -11,7 +11,10 @@ public static class HttpApiSetup
         builder.Services.AddProblemDetails();
         builder.Services.ConfigureHttpJsonOptions(options =>
         {
-            options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+            // Names only: a number would pass as an enum value that doesn't exist.
+            options.SerializerOptions.Converters.Add(
+                new JsonStringEnumConverter(namingPolicy: null, allowIntegerValues: false)
+            );
             // Keeps the OpenAPI schema as plain integers (no "number or string" unions in the generated client).
             options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
             // A body missing a property (or sending null) is a 400, not a NullReferenceException.

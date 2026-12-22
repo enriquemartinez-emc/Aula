@@ -13,6 +13,20 @@ public static class DatabaseInitializer
 
         await db.Database.MigrateAsync();
 
+        // On its own, so a database seeded before there were admins gets one too.
+        if (!await db.Admins.AnyAsync())
+        {
+            db.Admins.Add(
+                new Admin
+                {
+                    Name = SeedData.Admin.Name,
+                    Email = SeedData.Admin.Email,
+                    PasswordHash = Passwords.Hash(SeedData.DemoPassword),
+                }
+            );
+            await db.SaveChangesAsync();
+        }
+
         if (await db.Students.AnyAsync())
         {
             return;
@@ -57,31 +71,33 @@ public static class DatabaseInitializer
             ];
         }
 
-        var ana = SeedData.Ana;
-        db.Students.Add(
-            new Student
-            {
-                Name = ana.Name,
-                Email = ana.Email,
-                PasswordHash = Passwords.Hash(SeedData.DemoPassword),
-                CurrentSemester = ana.CurrentSemester,
-                Records =
-                [
-                    .. ana.PassedCodes.Select(code =>
-                        Record(courses[code], CourseRecordStatus.Passed)
-                    ),
-                    .. ana.FailedCodes.Select(code =>
-                        Record(courses[code], CourseRecordStatus.Failed)
-                    ),
-                    .. ana.EnrolledCodes.Select(code =>
-                        Record(courses[code], CourseRecordStatus.Enrolled)
-                    ),
-                ],
-            }
-        );
+        // One save each, so ids follow the seeding order.
         db.Courses.AddRange(courses.Values);
-
-        await db.SaveChangesAsync();
+        foreach (var seed in SeedData.Students)
+        {
+            db.Students.Add(
+                new Student
+                {
+                    Name = seed.Name,
+                    Email = seed.Email,
+                    PasswordHash = Passwords.Hash(SeedData.DemoPassword),
+                    CurrentSemester = seed.CurrentSemester,
+                    Records =
+                    [
+                        .. seed.PassedCodes.Select(code =>
+                            Record(courses[code], CourseRecordStatus.Passed)
+                        ),
+                        .. seed.FailedCodes.Select(code =>
+                            Record(courses[code], CourseRecordStatus.Failed)
+                        ),
+                        .. seed.EnrolledCodes.Select(code =>
+                            Record(courses[code], CourseRecordStatus.Enrolled)
+                        ),
+                    ],
+                }
+            );
+            await db.SaveChangesAsync();
+        }
     }
 
     // An enrolled record points at the course's first section (A); other records have none.

@@ -3,7 +3,8 @@
 [![CI](https://github.com/enriquemartinez-emc/Aula/actions/workflows/ci.yml/badge.svg)](https://github.com/enriquemartinez-emc/Aula/actions/workflows/ci.yml)
 
 University course enrollment and weekly timetable builder. A student sees only the courses their academic
-history unlocks, drags one onto a section on the calendar to enroll, and can move or drop it. Seats are
+history unlocks, drags one onto a section on the calendar to enroll, and can move or drop it. An admin
+records who passed, which unlocks what comes next. Seats are
 limited and taken atomically.
 
 .NET 10 Minimal APIs, EF Core, PostgreSQL, Aspire, React 19 and TypeScript.
@@ -18,11 +19,14 @@ cd Aula
 docker compose up --build
 ```
 
-Then open <http://localhost:8080> and sign in:
+Then open <http://localhost:8080> and sign in. Every demo account has the password `aula-demo-2026`.
 
-| Email | Password |
-| --- | --- |
-| `ana@aula.test` | `aula-demo-2026` |
+| Email | Who | What you see |
+| --- | --- | --- |
+| `ana@aula.test` | Student, semester 3 | The timetable |
+| `ben@aula.test` | Student, semester 2 | The timetable |
+| `carla@aula.test` | Student, semester 1 | The timetable |
+| `admin@aula.test` | Admin | Students: record grades and move them to the next semester |
 
 Your changes are kept between runs. To start over with fresh demo data:
 

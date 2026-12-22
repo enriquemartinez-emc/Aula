@@ -1,4 +1,4 @@
-using Aula.Api.Features.Auth.GetCurrentStudent;
+using Aula.Api.Features.Auth.GetCurrentUser;
 using Aula.Api.Features.Auth.Login;
 using Aula.Api.Features.Auth.Logout;
 
@@ -12,7 +12,7 @@ public static class AuthEndpoints
         var auth = api.MapGroup("/auth");
         auth.MapLogin();
         auth.MapLogout();
-        auth.MapGetCurrentStudent();
+        auth.MapGetCurrentUser();
 
         return api;
     }

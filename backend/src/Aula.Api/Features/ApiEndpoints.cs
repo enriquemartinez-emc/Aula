@@ -1,3 +1,4 @@
+using Aula.Api.Features.Admin;
 using Aula.Api.Features.Auth;
 using Aula.Api.Features.Enrollment;
 
@@ -14,6 +15,7 @@ public static class ApiEndpoints
         var api = app.MapGroup("/api");
         api.MapAuth();
         api.MapEnrollment();
+        api.MapAdmin();
 
         return app;
     }

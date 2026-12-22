@@ -44,11 +44,12 @@ export type EnrolledSectionSummary = {
     sections: Array<SectionSummary>;
 };
 
-export type GetCurrentStudentResponse = {
+export type GetCurrentUserResponse = {
     id: number;
     name: string;
     email: string;
-    currentSemester: number;
+    role: Role;
+    currentSemester: null | number;
 };
 
 export type GetEligibleCoursesResponse = {
@@ -56,6 +57,20 @@ export type GetEligibleCoursesResponse = {
     courses: Array<EligibleCourseSummary>;
     enrolled: Array<EnrolledSectionSummary>;
 };
+
+export type GetStudentsResponse = {
+    lastSemester: number;
+    students: Array<StudentOverview>;
+};
+
+export type GradableCourse = {
+    courseId: number;
+    code: string;
+    name: string;
+    semester: number;
+};
+
+export type GradeResult = 'Passed' | 'Failed';
 
 export type LoginRequest = {
     email: string;
@@ -68,10 +83,16 @@ export type MeetingSummary = {
     end: string;
 };
 
+export type RecordGradeRequest = {
+    result: GradeResult;
+};
+
 export type RejectionResponse = {
     code: string;
     details?: unknown;
 };
+
+export type Role = 'Student' | 'Admin';
 
 export type SectionSelection = {
     courseId: number;
@@ -81,6 +102,18 @@ export type SectionSelection = {
 export type SectionSummary = {
     id: number;
     meetings: Array<MeetingSummary>;
+};
+
+export type SetSemesterRequest = {
+    semester: number;
+};
+
+export type StudentOverview = {
+    id: number;
+    name: string;
+    email: string;
+    currentSemester: number;
+    enrolled: Array<GradableCourse>;
 };
 
 export type StudentSummary = {
@@ -134,30 +167,30 @@ export type LogoutResponses = {
 
 export type LogoutResponse = LogoutResponses[keyof LogoutResponses];
 
-export type GetCurrentStudentData = {
+export type GetCurrentUserData = {
     body?: never;
     path?: never;
     query?: never;
     url: '/api/auth/me';
 };
 
-export type GetCurrentStudentErrors = {
+export type GetCurrentUserErrors = {
     /**
      * Unauthorized
      */
     401: RejectionResponse;
 };
 
-export type GetCurrentStudentError = GetCurrentStudentErrors[keyof GetCurrentStudentErrors];
+export type GetCurrentUserError = GetCurrentUserErrors[keyof GetCurrentUserErrors];
 
-export type GetCurrentStudentResponses = {
+export type GetCurrentUserResponses = {
     /**
      * OK
      */
-    200: GetCurrentStudentResponse;
+    200: GetCurrentUserResponse;
 };
 
-export type GetCurrentStudentResponse2 = GetCurrentStudentResponses[keyof GetCurrentStudentResponses];
+export type GetCurrentUserResponse2 = GetCurrentUserResponses[keyof GetCurrentUserResponses];
 
 export type GetEligibleCoursesData = {
     body?: never;
@@ -171,6 +204,10 @@ export type GetEligibleCoursesErrors = {
      * Unauthorized
      */
     401: RejectionResponse;
+    /**
+     * Forbidden
+     */
+    403: RejectionResponse;
     /**
      * Not Found
      */
@@ -200,6 +237,10 @@ export type ConfirmEnrollmentErrors = {
      * Unauthorized
      */
     401: RejectionResponse;
+    /**
+     * Forbidden
+     */
+    403: RejectionResponse;
     /**
      * Not Found
      */
@@ -240,6 +281,10 @@ export type DropCourseErrors = {
      */
     401: RejectionResponse;
     /**
+     * Forbidden
+     */
+    403: RejectionResponse;
+    /**
      * Not Found
      */
     404: RejectionResponse;
@@ -271,6 +316,10 @@ export type ChangeSectionErrors = {
      */
     401: RejectionResponse;
     /**
+     * Forbidden
+     */
+    403: RejectionResponse;
+    /**
      * Not Found
      */
     404: RejectionResponse;
@@ -294,3 +343,107 @@ export type ChangeSectionResponses = {
 };
 
 export type ChangeSectionResponse = ChangeSectionResponses[keyof ChangeSectionResponses];
+
+export type GetStudentsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/students';
+};
+
+export type GetStudentsErrors = {
+    /**
+     * Unauthorized
+     */
+    401: RejectionResponse;
+    /**
+     * Forbidden
+     */
+    403: RejectionResponse;
+};
+
+export type GetStudentsError = GetStudentsErrors[keyof GetStudentsErrors];
+
+export type GetStudentsResponses = {
+    /**
+     * OK
+     */
+    200: GetStudentsResponse;
+};
+
+export type GetStudentsResponse2 = GetStudentsResponses[keyof GetStudentsResponses];
+
+export type RecordGradeData = {
+    body: RecordGradeRequest;
+    path: {
+        studentId: number;
+        courseId: number;
+    };
+    query?: never;
+    url: '/api/admin/students/{studentId}/grades/{courseId}';
+};
+
+export type RecordGradeErrors = {
+    /**
+     * Unauthorized
+     */
+    401: RejectionResponse;
+    /**
+     * Forbidden
+     */
+    403: RejectionResponse;
+    /**
+     * Not Found
+     */
+    404: RejectionResponse;
+};
+
+export type RecordGradeError = RecordGradeErrors[keyof RecordGradeErrors];
+
+export type RecordGradeResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type RecordGradeResponse = RecordGradeResponses[keyof RecordGradeResponses];
+
+export type SetSemesterData = {
+    body: SetSemesterRequest;
+    path: {
+        studentId: number;
+    };
+    query?: never;
+    url: '/api/admin/students/{studentId}/semester';
+};
+
+export type SetSemesterErrors = {
+    /**
+     * Unauthorized
+     */
+    401: RejectionResponse;
+    /**
+     * Forbidden
+     */
+    403: RejectionResponse;
+    /**
+     * Not Found
+     */
+    404: RejectionResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: RejectionResponse;
+};
+
+export type SetSemesterError = SetSemesterErrors[keyof SetSemesterErrors];
+
+export type SetSemesterResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type SetSemesterResponse = SetSemesterResponses[keyof SetSemesterResponses];
