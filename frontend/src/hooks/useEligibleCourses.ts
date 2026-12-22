@@ -3,13 +3,18 @@ import type { EligibleCourseSummary } from '@/client';
 import { getEligibleCoursesOptions } from '@/client/@tanstack/react-query.gen';
 import { useCurrentStudentId } from '@/hooks/useCurrentStudentId';
 import { describeError } from '@/lib/errors';
-import { groupBySemester, type SemesterGroup } from '../lib/groupBySemester';
+import { groupBySemester, type SemesterGroup } from '@/lib/groupBySemester';
 
 export type EligibleCoursesState =
   | { status: 'loading' }
   | { status: 'error'; message: string; isRetrying: boolean; retry: () => void }
   | { status: 'empty' }
-  | { status: 'ready'; groups: SemesterGroup<EligibleCourseSummary>[] };
+  | {
+      status: 'ready';
+      /** Every eligible course, in the API's order. */
+      courses: EligibleCourseSummary[];
+      groups: SemesterGroup<EligibleCourseSummary>[];
+    };
 
 export type UseEligibleCourses = {
   /** "Ana Rivera · Semester 3"; undefined until the student is known. */
@@ -17,7 +22,7 @@ export type UseEligibleCourses = {
   state: EligibleCoursesState;
 };
 
-/** Everything the eligible-courses screen needs: data access, derivation and retry. */
+/** The student's eligible courses as a screen state: data access, derivation and retry. */
 export function useEligibleCourses(): UseEligibleCourses {
   const studentId = useCurrentStudentId();
   const query = useQuery(getEligibleCoursesOptions({ path: { studentId } }));
@@ -47,6 +52,6 @@ export function useEligibleCourses(): UseEligibleCourses {
 
   return {
     studentLabel,
-    state: { status: 'ready', groups: groupBySemester(courses) },
+    state: { status: 'ready', courses, groups: groupBySemester(courses) },
   };
 }

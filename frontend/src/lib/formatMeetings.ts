@@ -1,4 +1,5 @@
 import type { MeetingSummary } from '@/client';
+import { formatTime } from './time';
 
 const SHORT_DAY: Record<MeetingSummary['day'], string> = {
   Monday: 'Mon',
@@ -10,8 +11,6 @@ const SHORT_DAY: Record<MeetingSummary['day'], string> = {
   Sunday: 'Sun',
 };
 
-const hhmm = (time: string) => time.slice(0, 5);
-
 /**
  * Formats weekly meetings, merging days that share the same time range:
  * Mon+Wed 14:00-16:00 becomes "Mon, Wed 14:00–16:00". Distinct ranges are joined with " · ".
@@ -19,7 +18,7 @@ const hhmm = (time: string) => time.slice(0, 5);
 export function formatMeetings(meetings: readonly MeetingSummary[]): string {
   const days = new Map<string, string[]>();
   for (const { day, start, end } of meetings) {
-    const range = `${hhmm(start)}–${hhmm(end)}`;
+    const range = `${formatTime(start)}–${formatTime(end)}`;
     const group = days.get(range);
     if (group) group.push(SHORT_DAY[day]);
     else days.set(range, [SHORT_DAY[day]]);

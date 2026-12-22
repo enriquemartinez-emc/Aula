@@ -1,10 +1,10 @@
-import type { EligibleCoursesState } from '../hooks/useEligibleCourses';
+import { CoursesLoadError } from '@/components/CoursesLoadError';
+import { NoEligibleCourses } from '@/components/NoEligibleCourses';
+import { SemesterSection } from '@/components/SemesterSection';
+import type { EligibleCoursesState } from '@/hooks/useEligibleCourses';
 import { CourseCard } from './CourseCard';
 import { CourseGrid } from './CourseGrid';
-import { CoursesLoadError } from './CoursesLoadError';
 import { CoursesLoading } from './CoursesLoading';
-import { NoEligibleCourses } from './NoEligibleCourses';
-import { SemesterSection } from './SemesterSection';
 
 export function EligibleCoursesList({
   state,

@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { formatMeetings } from '../lib/formatMeetings';
+import { formatMeetings } from '@/lib/formatMeetings';
 
 export function CourseCard({ course }: { course: EligibleCourseSummary }) {
   return (

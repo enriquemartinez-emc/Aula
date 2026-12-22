@@ -4,7 +4,7 @@ import {
   PageHeader,
   PageTitle,
 } from '@/components/Page';
-import { useEligibleCourses } from '../hooks/useEligibleCourses';
+import { useEligibleCourses } from '@/hooks/useEligibleCourses';
 import { EligibleCoursesList } from './EligibleCoursesList';
 
 export function EligibleCoursesPage() {
