@@ -25,7 +25,16 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             course.Property(c => c.Code).HasMaxLength(20);
             course.Property(c => c.Name).HasMaxLength(200);
             course.HasIndex(c => c.Code).IsUnique();
-            course.ToTable(t => t.HasCheckConstraint("ck_courses_semester", "\"Semester\" >= 1"));
+            course.ToTable(t =>
+            {
+                t.HasCheckConstraint("ck_courses_semester", "\"Semester\" >= 1");
+                t.HasCheckConstraint("ck_courses_max_capacity", "\"MaxCapacity\" > 0");
+                t.HasCheckConstraint("ck_courses_enrolled_count", "\"EnrolledCount\" >= 0");
+                t.HasCheckConstraint(
+                    "ck_courses_enrolled_within_capacity",
+                    "\"EnrolledCount\" <= \"MaxCapacity\""
+                );
+            });
         });
 
         modelBuilder.Entity<CourseMeeting>(meeting =>

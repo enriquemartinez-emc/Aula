@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Aula.Api.Features.ConfirmEnrollment;
 using Aula.Api.Features.GetEligibleCourses;
 using Aula.Api.Shared.Persistence;
 using Scalar.AspNetCore;
@@ -16,7 +17,14 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
     // Keeps the OpenAPI schema as plain integers (no "number or string" unions in the generated client).
     options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+    // A body missing courseIds (or sending null) is a 400, not a NullReferenceException.
+    options.SerializerOptions.RespectNullableAnnotations = true;
+    options.SerializerOptions.RespectRequiredConstructorParameters = true;
 });
+
+// Development throws on a bad request body (and the handler turns it into a 500); production returns 400.
+// Same behavior everywhere.
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
@@ -34,6 +42,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapGetEligibleCourses();
+app.MapConfirmEnrollment();
 
 app.MapDefaultEndpoints();
 

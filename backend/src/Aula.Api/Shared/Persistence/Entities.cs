@@ -22,6 +22,10 @@ public sealed class Course
     public required string Name { get; set; }
     public int Credits { get; set; }
     public int Semester { get; set; }
+    public int MaxCapacity { get; set; }
+
+    /// <summary>Students enrolled, including ones the demo doesn't model. Only changed by the atomic seat update.</summary>
+    public int EnrolledCount { get; set; }
     public List<CoursePrerequisite> Prerequisites { get; set; } = [];
     public List<CourseMeeting> Meetings { get; set; } = [];
 }

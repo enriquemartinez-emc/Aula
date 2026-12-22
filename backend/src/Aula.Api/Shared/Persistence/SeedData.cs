@@ -8,7 +8,9 @@ public sealed record SeedCourse(
     int Credits,
     int Semester,
     IReadOnlyList<string> Prerequisites,
-    IReadOnlyList<SeedMeeting> Meetings
+    IReadOnlyList<SeedMeeting> Meetings,
+    int MaxCapacity = 30,
+    int EnrolledCount = 0
 );
 
 public sealed record SeedStudent(
@@ -63,7 +65,9 @@ public static class SeedData
             5,
             2,
             ["MAT101"],
-            Weekly([DayOfWeek.Monday, DayOfWeek.Wednesday], 14, 16)
+            Weekly([DayOfWeek.Monday, DayOfWeek.Wednesday], 14, 16),
+            MaxCapacity: 30,
+            EnrolledCount: 12
         ),
         new(
             "EST201",
@@ -71,7 +75,9 @@ public static class SeedData
             4,
             3,
             ["MAT102"],
-            Weekly([DayOfWeek.Tuesday, DayOfWeek.Thursday], 14, 16)
+            Weekly([DayOfWeek.Tuesday, DayOfWeek.Thursday], 14, 16),
+            MaxCapacity: 30,
+            EnrolledCount: 18
         ),
         new(
             "BDD201",
@@ -79,7 +85,9 @@ public static class SeedData
             5,
             3,
             ["PRG102"],
-            Weekly([DayOfWeek.Monday, DayOfWeek.Wednesday], 16, 18)
+            Weekly([DayOfWeek.Monday, DayOfWeek.Wednesday], 16, 18),
+            MaxCapacity: 25,
+            EnrolledCount: 10
         ),
         new(
             "ALG201",
@@ -90,7 +98,9 @@ public static class SeedData
             [
                 new(DayOfWeek.Tuesday, new TimeOnly(16, 0), new TimeOnly(18, 0)),
                 new(DayOfWeek.Wednesday, new TimeOnly(17, 0), new TimeOnly(19, 0)),
-            ]
+            ],
+            MaxCapacity: 20,
+            EnrolledCount: 20
         ),
         new(
             "FIS201",

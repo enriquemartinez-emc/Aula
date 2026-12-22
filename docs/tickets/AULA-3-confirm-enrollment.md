@@ -41,7 +41,7 @@ As a student, I confirm my timetable and am enrolled in all of its courses at on
 
 1. **Eligible:** every requested course must be eligible for the student, by the same rules as AULA-1 (not passed, not enrolled, prerequisites passed, semester not beyond the student's).
 2. **No schedule conflict:** two meetings conflict when they are on the same day and `a.start < b.end && b.start < a.end`. Back-to-back is fine. Checked between the requested courses, and between each requested course and the student's currently enrolled courses.
-3. **Seats:** each course needs a free seat. For each requested course, in ascending id order, inside one transaction: `UPDATE courses SET enrolled_count = enrolled_count + 1 WHERE id = @id AND enrolled_count < max_capacity`. If any update affects 0 rows, the whole transaction rolls back and nothing changes.
+3. **Seats:** each course needs a free seat. For each requested course, in ascending id order, inside one transaction: `UPDATE courses SET "EnrolledCount" = "EnrolledCount" + 1 WHERE "Id" = @id AND "EnrolledCount" < "MaxCapacity"`. If any update affects 0 rows, the whole transaction rolls back and nothing changes.
 4. **All or nothing:** either every course is enrolled or none is.
 5. **No double enrollment under races:** the write that records the enrollment is conditional (it only succeeds if the student isn't already enrolled in that course), and a failed condition rolls the transaction back, so two concurrent submissions can't consume two seats for one student.
 
@@ -50,8 +50,8 @@ Valid-state type (Functional Core): `ValidatedEnrollment`, an `internal` constru
 ## Data model changes (needs approval)
 
 - `Course.MaxCapacity` (int) and `Course.EnrolledCount` (int).
-- Check constraints: `max_capacity > 0`, `enrolled_count >= 0`, `enrolled_count <= max_capacity`.
-- Invariant: `EnrolledCount` equals the number of `Enrolled` records for that course. The seed must respect it (EST201 counts Ana).
+- Check constraints: `MaxCapacity > 0`, `EnrolledCount >= 0`, `EnrolledCount <= MaxCapacity` (columns keep EF's PascalCase naming, like the rest of the schema).
+- Invariant: `EnrolledCount` is never less than the number of `Enrolled` records for that course. It also counts students the demo doesn't model (EST201's 18 includes Ana), and the migration sets existing rows from their records.
 - One migration (`AddCourseCapacity`).
 
 ## API contract

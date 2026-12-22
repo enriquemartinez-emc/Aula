@@ -38,6 +38,12 @@ namespace Aula.Api.Shared.Persistence.Migrations
                     b.Property<int>("Credits")
                         .HasColumnType("integer");
 
+                    b.Property<int>("EnrolledCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MaxCapacity")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -53,6 +59,12 @@ namespace Aula.Api.Shared.Persistence.Migrations
 
                     b.ToTable("Courses", t =>
                         {
+                            t.HasCheckConstraint("ck_courses_enrolled_count", "\"EnrolledCount\" >= 0");
+
+                            t.HasCheckConstraint("ck_courses_enrolled_within_capacity", "\"EnrolledCount\" <= \"MaxCapacity\"");
+
+                            t.HasCheckConstraint("ck_courses_max_capacity", "\"MaxCapacity\" > 0");
+
                             t.HasCheckConstraint("ck_courses_semester", "\"Semester\" >= 1");
                         });
                 });

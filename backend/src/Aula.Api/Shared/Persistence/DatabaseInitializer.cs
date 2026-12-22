@@ -25,6 +25,8 @@ public static class DatabaseInitializer
                 Name = seed.Name,
                 Credits = seed.Credits,
                 Semester = seed.Semester,
+                MaxCapacity = seed.MaxCapacity,
+                EnrolledCount = seed.EnrolledCount,
                 Meetings =
                 [
                     .. seed.Meetings.Select(m => new CourseMeeting
