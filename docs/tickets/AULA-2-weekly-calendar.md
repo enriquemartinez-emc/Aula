@@ -3,7 +3,7 @@
 |  |  |
 | --- | --- |
 | **Type** | Story |
-| **Status** | AGREED |
+| **Status** | IMPLEMENTED |
 | **Size** | M (about one day, frontend only) |
 | **Slice** | none on the backend; frontend feature `timetable` |
 | **Depends on** | AULA-1 (eligible courses with weekly meetings) |
@@ -91,6 +91,6 @@ Ana's eligible courses already include a deliberate overlap, so the ticket can b
 ## Decisions
 
 1. **Conflicts:** the add is blocked and the student is told which course it overlaps and when.
-2. **Calendar range:** derived from the courses' meetings, rounded out to whole hours.
+2. **Calendar range:** derived from the eligible courses' meetings, rounded out to whole hours (14:00-19:00 for the seed; the 08:00-20:00 in the draft was a guess).
 3. **Drop preview:** kept. Blocks are previewed while dragging and marked as a conflict when they would overlap.
 4. **Layout:** the grouped-by-semester course list on the left, the calendar on the right.

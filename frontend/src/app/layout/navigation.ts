@@ -4,6 +4,9 @@ import type { NavGroup } from './lib/resolveNavigation';
 export const navigation: readonly NavGroup[] = [
   {
     title: 'Enrollment',
-    items: [{ title: 'Eligible courses', to: '/courses' }],
+    items: [
+      { title: 'Eligible courses', to: '/courses' },
+      { title: 'Timetable', to: '/timetable' },
+    ],
   },
 ];
