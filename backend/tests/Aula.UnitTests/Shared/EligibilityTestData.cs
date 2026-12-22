@@ -1,8 +1,7 @@
-using Aula.Api.Features.GetEligibleCourses;
 using Aula.Api.Shared.Domain;
 using Aula.Api.Shared.Persistence;
 
-namespace Aula.UnitTests.GetEligibleCourses;
+namespace Aula.UnitTests.Shared;
 
 internal static class EligibilityTestData
 {

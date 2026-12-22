@@ -32,4 +32,18 @@ public sealed record TimeSlot
         slot = new TimeSlot(day, start, end);
         return true;
     }
+
+    /// <summary>Same day and strictly overlapping ranges. Back-to-back slots do not overlap.</summary>
+    public bool Overlaps(TimeSlot other) =>
+        Day == other.Day && Start < other.End && other.Start < End;
+
+    /// <summary>The shared range of two overlapping slots, or null when they don't overlap.</summary>
+    public TimeSlot? Intersection(TimeSlot other) =>
+        Overlaps(other)
+            ? new TimeSlot(
+                Day,
+                Start > other.Start ? Start : other.Start,
+                End < other.End ? End : other.End
+            )
+            : null;
 }

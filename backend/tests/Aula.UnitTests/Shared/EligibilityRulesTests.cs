@@ -1,7 +1,7 @@
-using Aula.Api.Features.GetEligibleCourses;
-using static Aula.UnitTests.GetEligibleCourses.EligibilityTestData;
+using Aula.Api.Shared.Domain;
+using static Aula.UnitTests.Shared.EligibilityTestData;
 
-namespace Aula.UnitTests.GetEligibleCourses;
+namespace Aula.UnitTests.Shared;
 
 public class EligibilityRulesTests
 {

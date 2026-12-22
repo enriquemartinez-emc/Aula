@@ -1,6 +1,4 @@
-using Aula.Api.Shared.Domain;
-
-namespace Aula.Api.Features.GetEligibleCourses;
+namespace Aula.Api.Shared.Domain;
 
 // Functional Core: pure static functions and immutable records. No EF, HTTP or serialization concerns.
 
