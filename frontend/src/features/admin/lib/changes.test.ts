@@ -4,9 +4,7 @@ import { describeConfirmation, nextSemester, type Change } from './changes';
 const student = {
   id: 2,
   name: 'Ben Okafor',
-  email: 'ben@aula.test',
   currentSemester: 2,
-  enrolled: [],
 };
 const course = {
   courseId: 4,

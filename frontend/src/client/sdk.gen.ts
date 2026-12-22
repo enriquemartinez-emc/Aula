@@ -4,8 +4,8 @@ import * as z from 'zod';
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ChangeSectionData, ChangeSectionErrors, ChangeSectionResponses, ConfirmEnrollmentData, ConfirmEnrollmentErrors, ConfirmEnrollmentResponses, DropCourseData, DropCourseErrors, DropCourseResponses, GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserResponses, GetEligibleCoursesData, GetEligibleCoursesErrors, GetEligibleCoursesResponses, GetStudentsData, GetStudentsErrors, GetStudentsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutResponses, RecordGradeData, RecordGradeErrors, RecordGradeResponses, SetSemesterData, SetSemesterErrors, SetSemesterResponses } from './types.gen';
-import { zChangeSectionBody, zChangeSectionPath, zChangeSectionResponse, zConfirmEnrollmentBody, zConfirmEnrollmentResponse2, zDropCoursePath, zDropCourseResponse, zGetCurrentUserResponse2, zGetEligibleCoursesResponse2, zGetStudentsResponse2, zLoginBody, zLoginResponse, zLogoutResponse, zRecordGradeBody, zRecordGradePath, zRecordGradeResponse, zSetSemesterBody, zSetSemesterPath, zSetSemesterResponse } from './zod.gen';
+import type { ChangeSectionData, ChangeSectionErrors, ChangeSectionResponses, ConfirmEnrollmentData, ConfirmEnrollmentErrors, ConfirmEnrollmentResponses, DropCourseData, DropCourseErrors, DropCourseResponses, GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserResponses, GetEligibleCoursesData, GetEligibleCoursesErrors, GetEligibleCoursesResponses, GetStudentData, GetStudentErrors, GetStudentResponses, GetStudentsData, GetStudentsErrors, GetStudentsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutResponses, RecordGradeData, RecordGradeErrors, RecordGradeResponses, SetSemesterData, SetSemesterErrors, SetSemesterResponses } from './types.gen';
+import { zChangeSectionBody, zChangeSectionPath, zChangeSectionResponse, zConfirmEnrollmentBody, zConfirmEnrollmentResponse2, zDropCoursePath, zDropCourseResponse, zGetCurrentUserResponse2, zGetEligibleCoursesResponse2, zGetStudentPath, zGetStudentResponse2, zGetStudentsQuery, zGetStudentsResponse2, zLoginBody, zLoginResponse, zLogoutResponse, zRecordGradeBody, zRecordGradePath, zRecordGradeResponse, zSetSemesterBody, zSetSemesterPath, zSetSemesterResponse } from './zod.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -132,16 +132,30 @@ export const changeSection = <ThrowOnError extends boolean = false>(options: Opt
 });
 
 /**
- * Every student with their semester and enrolled courses
+ * One page of students, by name, optionally searched and filtered
  */
 export const getStudents = <ThrowOnError extends boolean = false>(options?: Options<GetStudentsData, ThrowOnError>): RequestResult<GetStudentsResponses, GetStudentsErrors, ThrowOnError> => (options?.client ?? client).get<GetStudentsResponses, GetStudentsErrors, ThrowOnError>({
     requestValidator: async (data) => await z.object({
         body: z.never().optional(),
         path: z.never().optional(),
-        query: z.never().optional()
+        query: zGetStudentsQuery.optional()
     }).parseAsync(data),
     responseValidator: async (data) => await zGetStudentsResponse2.parseAsync(data),
     url: '/api/admin/students',
+    ...options
+});
+
+/**
+ * A student with their semester and the courses to grade
+ */
+export const getStudent = <ThrowOnError extends boolean = false>(options: Options<GetStudentData, ThrowOnError>): RequestResult<GetStudentResponses, GetStudentErrors, ThrowOnError> => (options.client ?? client).get<GetStudentResponses, GetStudentErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: zGetStudentPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zGetStudentResponse2.parseAsync(data),
+    url: '/api/admin/students/{studentId}',
     ...options
 });
 

@@ -1,14 +1,16 @@
-import type { GradableCourse, GradeResult, StudentOverview } from '@/client';
+import type { GetStudentResponse, GradableCourse, GradeResult } from '@/client';
+
+type Student = Pick<GetStudentResponse, 'id' | 'name' | 'currentSemester'>;
 
 /** A change the admin asked for, waiting to be confirmed. None of them can be undone. */
 export type Change =
   | {
       kind: 'grade';
-      student: StudentOverview;
+      student: Student;
       course: GradableCourse;
       result: GradeResult;
     }
-  | { kind: 'semester'; student: StudentOverview; semester: number };
+  | { kind: 'semester'; student: Student; semester: number };
 
 export type Confirmation = {
   title: string;
@@ -18,7 +20,7 @@ export type Confirmation = {
 
 /** The semester a student would move to; undefined when they are in the last one. */
 export function nextSemester(
-  student: Pick<StudentOverview, 'currentSemester'>,
+  student: Pick<GetStudentResponse, 'currentSemester'>,
   lastSemester: number,
 ): number | undefined {
   return student.currentSemester < lastSemester

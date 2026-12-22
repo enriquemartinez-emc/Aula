@@ -73,6 +73,26 @@ public sealed class AulaApp : IAsyncLifetime
         return new TestStudent(student.Id, student.Email, await SignInAsync(student.Email));
     }
 
+    /// <summary>Students who never sign in, for tests about the list.</summary>
+    public async Task AddStudentsAsync(int count, string name)
+    {
+        var passwordHash = Passwords.Hash(SeedData.DemoPassword);
+
+        await using var db = new AppDbContext(_database);
+        db.Students.AddRange(
+            Enumerable
+                .Range(1, count)
+                .Select(number => new Student
+                {
+                    Name = $"{name} {number:00}",
+                    Email = $"{Guid.NewGuid():N}@aula.test",
+                    PasswordHash = passwordHash,
+                    CurrentSemester = 1,
+                })
+        );
+        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+    }
+
     public async Task<TestAdmin> SignInNewAdminAsync()
     {
         var admin = new AdminAccount

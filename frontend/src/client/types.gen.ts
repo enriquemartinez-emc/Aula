@@ -58,9 +58,20 @@ export type GetEligibleCoursesResponse = {
     enrolled: Array<EnrolledSectionSummary>;
 };
 
-export type GetStudentsResponse = {
+export type GetStudentResponse = {
+    id: number;
+    name: string;
+    email: string;
+    currentSemester: number;
     lastSemester: number;
-    students: Array<StudentOverview>;
+    enrolled: Array<GradableCourse>;
+};
+
+export type GetStudentsResponse = {
+    students: Array<StudentRow>;
+    total: number;
+    page: number;
+    pageSize: number;
 };
 
 export type GradableCourse = {
@@ -108,12 +119,12 @@ export type SetSemesterRequest = {
     semester: number;
 };
 
-export type StudentOverview = {
+export type StudentRow = {
     id: number;
     name: string;
     email: string;
     currentSemester: number;
-    enrolled: Array<GradableCourse>;
+    coursesToGrade: number;
 };
 
 export type StudentSummary = {
@@ -347,7 +358,11 @@ export type ChangeSectionResponse = ChangeSectionResponses[keyof ChangeSectionRe
 export type GetStudentsData = {
     body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        search?: string;
+        page?: number;
+        toGrade?: boolean;
+    };
     url: '/api/admin/students';
 };
 
@@ -372,6 +387,41 @@ export type GetStudentsResponses = {
 };
 
 export type GetStudentsResponse2 = GetStudentsResponses[keyof GetStudentsResponses];
+
+export type GetStudentData = {
+    body?: never;
+    path: {
+        studentId: number;
+    };
+    query?: never;
+    url: '/api/admin/students/{studentId}';
+};
+
+export type GetStudentErrors = {
+    /**
+     * Unauthorized
+     */
+    401: RejectionResponse;
+    /**
+     * Forbidden
+     */
+    403: RejectionResponse;
+    /**
+     * Not Found
+     */
+    404: RejectionResponse;
+};
+
+export type GetStudentError = GetStudentErrors[keyof GetStudentErrors];
+
+export type GetStudentResponses = {
+    /**
+     * OK
+     */
+    200: GetStudentResponse;
+};
+
+export type GetStudentResponse2 = GetStudentResponses[keyof GetStudentResponses];
 
 export type RecordGradeData = {
     body: RecordGradeRequest;

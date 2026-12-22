@@ -9,6 +9,7 @@ public sealed class RoleTests(AulaApp app)
 {
     [Theory]
     [InlineData("GET", "/api/admin/students")]
+    [InlineData("GET", "/api/admin/students/1")]
     [InlineData("PUT", "/api/admin/students/1/grades/1")]
     [InlineData("PUT", "/api/admin/students/1/semester")]
     public async Task A_student_cannot_use_admin_routes(string method, string path)

@@ -11,37 +11,54 @@ public static class GetStudentsEndpoint
         app.MapGet("/students", Handle)
             .WithName("GetStudents")
             .WithTags("Admin")
-            .WithSummary("Every student with their semester and enrolled courses");
+            .WithSummary("One page of students, by name, optionally searched and filtered");
 
         return app;
     }
 
-    private static async Task<Ok<GetStudentsResponse>> Handle(AppDbContext db, CancellationToken ct)
+    private static async Task<Ok<GetStudentsResponse>> Handle(
+        string? search,
+        int? page,
+        bool? toGrade,
+        AppDbContext db,
+        CancellationToken ct
+    )
     {
-        var students = await db
-            .Students.AsNoTracking()
+        var query = StudentListRules.Normalize(search, page, toGrade);
+
+        var matching = db.Students.AsNoTracking();
+        if (query.Search is { } term)
+        {
+            // Emails are stored lower-case already.
+            matching = matching.Where(student =>
+                student.Name.ToLower().Contains(term) || student.Email.Contains(term)
+            );
+        }
+
+        if (query.OnlyToGrade)
+        {
+            matching = matching.Where(student =>
+                student.Records.Any(record => record.Status == CourseRecordStatus.Enrolled)
+            );
+        }
+
+        var total = await matching.CountAsync(ct);
+        var students = await matching
             .OrderBy(student => student.Name)
             .ThenBy(student => student.Id)
-            .Select(student => new StudentOverview(
+            .Skip(query.Skip)
+            .Take(StudentListQuery.PageSize)
+            .Select(student => new StudentRow(
                 student.Id,
                 student.Name,
                 student.Email,
                 student.CurrentSemester,
-                student
-                    .Records.Where(record => record.Status == CourseRecordStatus.Enrolled)
-                    .OrderBy(record => record.Course.Code)
-                    .Select(record => new GradableCourse(
-                        record.CourseId,
-                        record.Course.Code,
-                        record.Course.Name,
-                        record.Course.Semester
-                    ))
-                    .ToList()
+                student.Records.Count(record => record.Status == CourseRecordStatus.Enrolled)
             ))
             .ToListAsync(ct);
 
-        var lastSemester = await db.Courses.MaxAsync(course => (int?)course.Semester, ct) ?? 1;
-
-        return TypedResults.Ok(new GetStudentsResponse(lastSemester, students));
+        return TypedResults.Ok(
+            new GetStudentsResponse(students, total, query.Page, StudentListQuery.PageSize)
+        );
     }
 }

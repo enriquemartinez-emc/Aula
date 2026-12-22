@@ -1,10 +1,10 @@
 import { Button } from '@ui-sdk/react/button';
 import { buttonVariants } from '@/components/ui/button';
-import type { StudentRow } from '../hooks/useStudentsScreen';
+import type { StudentDetail } from '../hooks/useStudentDetail';
 import type { Change } from '../lib/changes';
 
-type StudentCardProps = {
-  student: StudentRow;
+type StudentRecordProps = {
+  student: StudentDetail;
   disabled: boolean;
   onRequest: (change: Change) => void;
 };
@@ -15,27 +15,22 @@ const RESULTS = [
   { result: 'Failed', label: 'Fail' },
 ] as const;
 
-export function StudentCard({
+/** The semester and the courses waiting for a grade, each with its actions. */
+export function StudentRecord({
   student,
   disabled,
   onRequest,
-}: StudentCardProps) {
+}: StudentRecordProps) {
   const { nextSemester } = student;
 
   return (
-    <li className="rounded-3xl border bg-card p-4 shadow-sm">
+    <section className="rounded-3xl border bg-card p-4 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="font-semibold">{student.name}</h2>
-          <p className="text-sm text-muted-foreground">
-            {student.email} · Semester {student.currentSemester}
-          </p>
-        </div>
+        <h2 className="font-semibold">Semester {student.currentSemester}</h2>
         {nextSemester !== undefined && (
           <Button
             disabled={disabled}
             className={OUTLINE}
-            aria-label={`Move ${student.name} to semester ${nextSemester}`}
             onClick={() =>
               onRequest({ kind: 'semester', student, semester: nextSemester })
             }
@@ -65,7 +60,7 @@ export function StudentCard({
                   key={result}
                   disabled={disabled}
                   className={OUTLINE}
-                  aria-label={`${label} ${student.name} in ${course.name}`}
+                  aria-label={`${label} ${course.name}`}
                   onClick={() =>
                     onRequest({ kind: 'grade', student, course, result })
                   }
@@ -77,6 +72,6 @@ export function StudentCard({
           ))}
         </ul>
       )}
-    </li>
+    </section>
   );
 }

@@ -38,12 +38,16 @@ their next semester, so they can enroll in what comes next.
 
 **In**
 
-- `GET /api/admin/students`: each student with their semester and enrolled courses.
+- `GET /api/admin/students?search&page&toGrade`: one page of 20 students by name, with their semester and how
+  many courses are waiting for a grade. Search matches name or email. `toGrade` keeps those with something to
+  grade.
+- `GET /api/admin/students/{studentId}`: one student with their semester and enrolled courses.
 - `PUT /api/admin/students/{studentId}/grades/{courseId}` `{result}` → `204`.
 - `PUT /api/admin/students/{studentId}/semester` `{semester}` → `204`.
 - `GET /api/auth/me` also returns `role`; `currentSemester` is null for an admin.
-- Frontend: an admin lands on a Students screen (ui-sdk) and doesn't see the timetable; a student never sees
-  the admin screen.
+- Frontend: an admin lands on a Students table (ui-sdk) and doesn't see the timetable; a student never sees
+  the admin screens. Each row opens the student, where grades and the semester are recorded. Search, filter
+  and page are kept in the URL.
 - Unit tests for the grading and semester rules; integration tests for the role checks and the seat release.
 - The current-user slice is renamed `GetCurrentUser`, since it now answers for admins too.
 - The API refuses enum values sent as numbers, so an unknown grade can't be stored.
@@ -62,6 +66,7 @@ their next semester, so they can enroll in what comes next.
 
 - Creating or editing students, courses or sections (courses are AULA-12).
 - Scores, grade corrections, transcripts, audit history.
+- Grading a whole course at once (a course roster belongs with AULA-12).
 - Managing admin accounts.
 
 ## Acceptance criteria
@@ -71,4 +76,6 @@ their next semester, so they can enroll in what comes next.
 3. Grading releases exactly one seat, even if the student drops the course at the same moment.
 4. After moving Ana to semester 4, she sees the semester 4 courses whose prerequisites she has passed.
 5. A student gets 403 on every admin route, and an admin gets 403 on every `/api/me` route.
-6. Backend unit and integration tests, frontend tests, typecheck, lint, build and CI pass.
+6. The students list stays one page long however many students there are, and going back from a student
+   keeps the search and page.
+7. Backend unit and integration tests, frontend tests, typecheck, lint, build and CI pass.

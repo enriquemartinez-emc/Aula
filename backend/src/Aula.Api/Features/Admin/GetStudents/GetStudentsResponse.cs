@@ -1,15 +1,17 @@
 namespace Aula.Api.Features.Admin.GetStudents;
 
-/// <param name="LastSemester">The last semester any course belongs to: nobody can be moved past it.</param>
-public sealed record GetStudentsResponse(int LastSemester, IReadOnlyList<StudentOverview> Students);
+/// <param name="Total">Students matching the search and filter, across every page.</param>
+public sealed record GetStudentsResponse(
+    IReadOnlyList<StudentRow> Students,
+    int Total,
+    int Page,
+    int PageSize
+);
 
-public sealed record StudentOverview(
+public sealed record StudentRow(
     int Id,
     string Name,
     string Email,
     int CurrentSemester,
-    IReadOnlyList<GradableCourse> Enrolled
+    int CoursesToGrade
 );
-
-/// <summary>A course the student is enrolled in, and so can be graded.</summary>
-public sealed record GradableCourse(int CourseId, string Code, string Name, int Semester);

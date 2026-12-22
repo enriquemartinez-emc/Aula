@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
+  getStudentQueryKey,
   getStudentsQueryKey,
   recordGradeMutation,
   setSemesterMutation,
@@ -14,14 +15,26 @@ export function useRecordChange() {
   const [requested, setRequested] = useState<Change>();
   const queryClient = useQueryClient();
 
+  // The student's page and every page of the list show what just changed.
+  const refresh = (studentId: number) =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: getStudentsQueryKey() }),
+      queryClient.invalidateQueries({
+        queryKey: getStudentQueryKey({ path: { studentId } }),
+      }),
+    ]);
+
   const handlers = {
     onError: (error: unknown) =>
       void toast.error("Couldn't save that change", {
         description: describeError(error),
       }),
-    // Refetched either way: a rejection usually means the list is stale.
-    onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: getStudentsQueryKey() }),
+    // Refetched either way: a rejection usually means the screen is stale.
+    onSettled: (
+      _data: unknown,
+      _error: unknown,
+      variables: { path: { studentId: number } },
+    ) => refresh(variables.path.studentId),
   };
   const grade = useMutation({
     ...recordGradeMutation(),

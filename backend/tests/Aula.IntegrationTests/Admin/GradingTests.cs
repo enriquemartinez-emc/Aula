@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using Aula.Api.Features.Admin.GetStudents;
 using Aula.Api.Features.Admin.RecordGrade;
 using Aula.Api.Features.Admin.SetSemester;
 using Aula.Api.Shared.Persistence;
@@ -117,22 +116,5 @@ public sealed class GradingTests(AulaApp app)
             nameof(SemesterOutcome.InvalidSemester)
         );
         (await student.EnrollAsync(course)).EnsureSuccessStatusCode();
-    }
-
-    [Fact]
-    public async Task The_student_list_shows_what_can_be_graded()
-    {
-        var course = await app.AddCourseAsync();
-        var student = await app.SignInNewStudentAsync();
-        var admin = await app.SignInNewAdminAsync();
-        (await student.EnrollAsync(course)).EnsureSuccessStatusCode();
-
-        var list = await admin.Client.GetFromJsonAsync<GetStudentsResponse>(
-            "/api/admin/students",
-            TestContext.Current.CancellationToken
-        );
-
-        var listed = Assert.Single(list?.Students ?? [], s => s.Id == student.Id);
-        Assert.Equal(course.Id, Assert.Single(listed.Enrolled).CourseId);
     }
 }

@@ -15,6 +15,7 @@ public sealed class SessionTests(AulaApp app)
     [InlineData("PUT", "/api/me/enrollments/1")]
     [InlineData("DELETE", "/api/me/enrollments/1")]
     [InlineData("GET", "/api/admin/students")]
+    [InlineData("GET", "/api/admin/students/1")]
     [InlineData("PUT", "/api/admin/students/1/grades/1")]
     [InlineData("PUT", "/api/admin/students/1/semester")]
     public async Task Protected_routes_reject_a_request_without_a_session(

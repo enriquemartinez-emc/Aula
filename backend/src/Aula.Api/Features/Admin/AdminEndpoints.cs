@@ -1,3 +1,4 @@
+using Aula.Api.Features.Admin.GetStudent;
 using Aula.Api.Features.Admin.GetStudents;
 using Aula.Api.Features.Admin.RecordGrade;
 using Aula.Api.Features.Admin.SetSemester;
@@ -12,6 +13,7 @@ public static class AdminEndpoints
     {
         var admin = api.MapGroup("/admin").RequireAdmin();
         admin.MapGetStudents();
+        admin.MapGetStudent();
         admin.MapRecordGrade();
         admin.MapSetSemester();
 

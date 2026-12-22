@@ -51,6 +51,14 @@ export const router = createBrowserRouter([
                   return { Component: StudentsPage };
                 },
               },
+              {
+                path: 'admin/students/:studentId',
+                lazy: async () => {
+                  const { StudentPage } =
+                    await import('@/features/admin/ui/StudentPage');
+                  return { Component: StudentPage };
+                },
+              },
             ],
           },
           { path: '*', element: <NotFound /> },

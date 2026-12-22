@@ -51,6 +51,7 @@ public sealed class RouteTableTests
             [
                 ("DELETE /api/me/enrollments/{courseId:int}", AuthSetup.StudentPolicy),
                 ("GET /api/admin/students", AuthSetup.AdminPolicy),
+                ("GET /api/admin/students/{studentId:int}", AuthSetup.AdminPolicy),
                 ("GET /api/auth/me", "signed in"),
                 ("GET /api/me/eligible-courses", AuthSetup.StudentPolicy),
                 ("POST /api/auth/login", "anyone"),
