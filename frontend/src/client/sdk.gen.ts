@@ -4,8 +4,8 @@ import * as z from 'zod';
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ConfirmEnrollmentData, ConfirmEnrollmentErrors, ConfirmEnrollmentResponses, GetCurrentStudentData, GetCurrentStudentErrors, GetCurrentStudentResponses, GetEligibleCoursesData, GetEligibleCoursesErrors, GetEligibleCoursesResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutResponses } from './types.gen';
-import { zConfirmEnrollmentBody, zConfirmEnrollmentResponse2, zGetCurrentStudentResponse2, zGetEligibleCoursesResponse2, zLoginBody, zLoginResponse, zLogoutResponse } from './zod.gen';
+import type { ChangeSectionData, ChangeSectionErrors, ChangeSectionResponses, ConfirmEnrollmentData, ConfirmEnrollmentErrors, ConfirmEnrollmentResponses, DropCourseData, DropCourseErrors, DropCourseResponses, GetCurrentStudentData, GetCurrentStudentErrors, GetCurrentStudentResponses, GetEligibleCoursesData, GetEligibleCoursesErrors, GetEligibleCoursesResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutResponses } from './types.gen';
+import { zChangeSectionBody, zChangeSectionPath, zChangeSectionResponse, zConfirmEnrollmentBody, zConfirmEnrollmentResponse2, zDropCoursePath, zDropCourseResponse, zGetCurrentStudentResponse2, zGetEligibleCoursesResponse2, zLoginBody, zLoginResponse, zLogoutResponse } from './zod.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -92,6 +92,38 @@ export const confirmEnrollment = <ThrowOnError extends boolean = false>(options:
     }).parseAsync(data),
     responseValidator: async (data) => await zConfirmEnrollmentResponse2.parseAsync(data),
     url: '/api/me/enrollments',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Drop an enrolled course and free its seat
+ */
+export const dropCourse = <ThrowOnError extends boolean = false>(options: Options<DropCourseData, ThrowOnError>): RequestResult<DropCourseResponses, DropCourseErrors, ThrowOnError> => (options.client ?? client).delete<DropCourseResponses, DropCourseErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: z.never().optional(),
+        path: zDropCoursePath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zDropCourseResponse.parseAsync(data),
+    url: '/api/me/enrollments/{courseId}',
+    ...options
+});
+
+/**
+ * Move an enrolled course to another of its sections
+ */
+export const changeSection = <ThrowOnError extends boolean = false>(options: Options<ChangeSectionData, ThrowOnError>): RequestResult<ChangeSectionResponses, ChangeSectionErrors, ThrowOnError> => (options.client ?? client).put<ChangeSectionResponses, ChangeSectionErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: zChangeSectionBody,
+        path: zChangeSectionPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zChangeSectionResponse.parseAsync(data),
+    url: '/api/me/enrollments/{courseId}',
     ...options,
     headers: {
         'Content-Type': 'application/json',

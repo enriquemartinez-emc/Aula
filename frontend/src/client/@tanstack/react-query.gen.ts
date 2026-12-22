@@ -3,8 +3,8 @@
 import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { confirmEnrollment, getCurrentStudent, getEligibleCourses, login, logout, type Options } from '../sdk.gen';
-import type { ConfirmEnrollmentData, ConfirmEnrollmentError, ConfirmEnrollmentResponse2, GetCurrentStudentData, GetCurrentStudentError, GetCurrentStudentResponse2, GetEligibleCoursesData, GetEligibleCoursesError, GetEligibleCoursesResponse2, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse } from '../types.gen';
+import { changeSection, confirmEnrollment, dropCourse, getCurrentStudent, getEligibleCourses, login, logout, type Options } from '../sdk.gen';
+import type { ChangeSectionData, ChangeSectionError, ChangeSectionResponse, ConfirmEnrollmentData, ConfirmEnrollmentError, ConfirmEnrollmentResponse2, DropCourseData, DropCourseError, DropCourseResponse, GetCurrentStudentData, GetCurrentStudentError, GetCurrentStudentResponse2, GetEligibleCoursesData, GetEligibleCoursesError, GetEligibleCoursesResponse2, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse } from '../types.gen';
 
 /**
  * Sign in with email and password
@@ -116,6 +116,40 @@ export const confirmEnrollmentMutation = (options?: Partial<Options<ConfirmEnrol
     const mutationOptions: UseMutationOptions<ConfirmEnrollmentResponse2, ConfirmEnrollmentError, Options<ConfirmEnrollmentData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await confirmEnrollment({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Drop an enrolled course and free its seat
+ */
+export const dropCourseMutation = (options?: Partial<Options<DropCourseData>>): UseMutationOptions<DropCourseResponse, DropCourseError, Options<DropCourseData>> => {
+    const mutationOptions: UseMutationOptions<DropCourseResponse, DropCourseError, Options<DropCourseData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await dropCourse({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Move an enrolled course to another of its sections
+ */
+export const changeSectionMutation = (options?: Partial<Options<ChangeSectionData>>): UseMutationOptions<ChangeSectionResponse, ChangeSectionError, Options<ChangeSectionData>> => {
+    const mutationOptions: UseMutationOptions<ChangeSectionResponse, ChangeSectionError, Options<ChangeSectionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await changeSection({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

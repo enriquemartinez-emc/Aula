@@ -2,6 +2,10 @@
 
 import * as z from 'zod';
 
+export const zChangeSectionRequest = z.object({
+    sectionId: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
 export const zDayOfWeek = z.enum([
     'Sunday',
     'Monday',
@@ -40,14 +44,6 @@ export const zMeetingSummary = z.object({
     end: z.iso.time()
 });
 
-export const zEnrolledSectionSummary = z.object({
-    courseId: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-    code: z.string(),
-    name: z.string(),
-    sectionId: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-    meetings: z.array(zMeetingSummary)
-});
-
 export const zRejectionResponse = z.object({
     code: z.string(),
     details: z.unknown().optional()
@@ -75,6 +71,15 @@ export const zEligibleCourseSummary = z.object({
     semester: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
     prerequisites: z.array(z.string()),
     seatsLeft: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+    sections: z.array(zSectionSummary)
+});
+
+export const zEnrolledSectionSummary = z.object({
+    courseId: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+    code: z.string(),
+    name: z.string(),
+    sectionId: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+    meetings: z.array(zMeetingSummary),
     sections: z.array(zSectionSummary)
 });
 
@@ -118,3 +123,23 @@ export const zConfirmEnrollmentBody = zConfirmEnrollmentRequest;
  * OK
  */
 export const zConfirmEnrollmentResponse2 = zConfirmEnrollmentResponse;
+
+export const zDropCoursePath = z.object({
+    courseId: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
+ * No Content
+ */
+export const zDropCourseResponse = z.void();
+
+export const zChangeSectionBody = zChangeSectionRequest;
+
+export const zChangeSectionPath = z.object({
+    courseId: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
+ * No Content
+ */
+export const zChangeSectionResponse = z.void();
