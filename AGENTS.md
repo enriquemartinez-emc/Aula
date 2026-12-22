@@ -7,7 +7,7 @@ Work is driven by Jira-style ticket `.md` files that are agreed on before implem
 ## Stack
 
 - **Backend:** .NET 10 Minimal APIs + `TypedResults`, EF Core, PostgreSQL, Scalar/OpenAPI, orchestrated by Aspire 17. xUnit v3 for tests.
-- **Frontend (npm):** React 19, strict TypeScript, Vite, React Router, shadcn/ui (preset `b5xuVlK40`), Tailwind, Hey API (`@hey-api/openapi-ts`), TanStack Query, Zod, `@dnd-kit/core`. New screens use ui-sdk (`@ui-sdk/react`, unstyled: style with the theme tokens); existing shadcn screens stay. Zustand only for shared client-only UI state.
+- **Frontend (npm):** React 19, strict TypeScript, Vite, React Router, shadcn/ui (preset `b5xuVlK40`), Tailwind, Hey API (`@hey-api/openapi-ts`), TanStack Query, Zod, `@dnd-kit/core`. New screens use ui-sdk (`@ui-sdk/react`, unstyled: style with the theme tokens); existing shadcn screens stay. Zustand only for shared client-only UI state (not installed until something needs it).
 - **Architecture:** Vertical Slices + Functional Core / Imperative Shell + Valid-State Modeling.
 
 ## Commands
