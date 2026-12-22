@@ -5,7 +5,7 @@ export type ClientOptions = {
 };
 
 export type ConfirmEnrollmentRequest = {
-    courseIds: Array<number>;
+    selections: Array<SectionSelection>;
 };
 
 export type ConfirmEnrollmentResponse = {
@@ -21,17 +21,28 @@ export type EligibleCourseSummary = {
     credits: number;
     semester: number;
     prerequisites: Array<string>;
-    meetings: Array<MeetingSummary>;
+    seatsLeft: number;
+    sections: Array<SectionSummary>;
 };
 
 export type EnrolledCourseSummary = {
     courseId: number;
     code: string;
+    sectionId: number;
+};
+
+export type EnrolledSectionSummary = {
+    courseId: number;
+    code: string;
+    name: string;
+    sectionId: number;
+    meetings: Array<MeetingSummary>;
 };
 
 export type GetEligibleCoursesResponse = {
     student: StudentSummary;
     courses: Array<EligibleCourseSummary>;
+    enrolled: Array<EnrolledSectionSummary>;
 };
 
 export type MeetingSummary = {
@@ -43,6 +54,16 @@ export type MeetingSummary = {
 export type RejectionResponse = {
     code: string;
     details?: unknown;
+};
+
+export type SectionSelection = {
+    courseId: number;
+    sectionId: number;
+};
+
+export type SectionSummary = {
+    id: number;
+    meetings: Array<MeetingSummary>;
 };
 
 export type StudentSummary = {
