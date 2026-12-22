@@ -9,7 +9,7 @@ export default defineConfig({
     {
       name: '@hey-api/client-fetch',
       // Same-origin requests: the Vite dev proxy (and the published wwwroot) serve /api.
-      runtimeConfigPath: './src/shared/api-client-config.ts',
+      runtimeConfigPath: './src/lib/api-client-config.ts',
     },
     { name: '@hey-api/sdk', validator: true },
     '@tanstack/react-query',

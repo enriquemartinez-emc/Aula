@@ -31,7 +31,7 @@ describe('groupBySemester', () => {
       { code: 'A', semester: 1 },
     ];
 
-    expect(groupBySemester(courses)[0].courses.map((c) => c.code)).toEqual([
+    expect(groupBySemester(courses)[0]?.courses.map((c) => c.code)).toEqual([
       'B',
       'A',
     ]);

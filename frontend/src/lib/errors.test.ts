@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vitest';
+import { describeError, parseRejection } from './errors';
+
+describe('parseRejection', () => {
+  it('returns the typed rejection', () => {
+    expect(parseRejection({ code: 'StudentNotFound' })?.code).toBe(
+      'StudentNotFound',
+    );
+  });
+
+  it('returns undefined for a network failure', () => {
+    expect(parseRejection(new TypeError('Failed to fetch'))).toBeUndefined();
+  });
+});
+
+describe('describeError', () => {
+  it('maps a known rejection code to its message', () => {
+    expect(
+      describeError({ code: 'StudentNotFound', details: { studentId: 1 } }),
+    ).toBe("We couldn't find your student record.");
+  });
+
+  it('falls back for an unknown rejection code', () => {
+    expect(describeError({ code: 'SomethingNew' })).toBe(
+      'Something went wrong. Please try again.',
+    );
+  });
+
+  it('falls back for a network failure', () => {
+    expect(describeError(new TypeError('Failed to fetch'))).toBe(
+      'Something went wrong. Please try again.',
+    );
+  });
+
+  it('falls back for an unrelated value', () => {
+    expect(describeError(undefined)).toBe(
+      'Something went wrong. Please try again.',
+    );
+  });
+});

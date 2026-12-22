@@ -1,0 +1,23 @@
+import { zRejectionResponse } from '@/client/zod.gen';
+
+/** One catalog for every API rejection code. The API only sends codes and payloads. */
+const REJECTION_MESSAGES: Record<string, string> = {
+  StudentNotFound: "We couldn't find your student record.",
+};
+
+const FALLBACK_MESSAGE = 'Something went wrong. Please try again.';
+
+/** The API's deliberate answer (a typed rejection), or undefined for anything else. */
+export function parseRejection(error: unknown) {
+  const rejection = zRejectionResponse.safeParse(error);
+  return rejection.success ? rejection.data : undefined;
+}
+
+/**
+ * User-facing copy for a failed request, shared by every screen.
+ * Context ("Couldn't load your courses") belongs to the caller's title.
+ */
+export function describeError(error: unknown): string {
+  const rejection = parseRejection(error);
+  return (rejection && REJECTION_MESSAGES[rejection.code]) || FALLBACK_MESSAGE;
+}
