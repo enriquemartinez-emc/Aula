@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Security.Claims;
+using Aula.Api.Shared.Auth;
 using Aula.Api.Shared.Domain;
 using Aula.Api.Shared.Http;
 using Aula.Api.Shared.Persistence;
@@ -11,10 +13,12 @@ public static class ConfirmEnrollmentEndpoint
 {
     public static IEndpointRouteBuilder MapConfirmEnrollment(this IEndpointRouteBuilder app)
     {
-        app.MapPost("/api/students/{studentId:int}/enrollments", Handle)
+        app.MapPost("/api/me/enrollments", Handle)
             .WithName("ConfirmEnrollment")
             .WithTags("Enrollments")
-            .WithSummary("Enroll the student in every requested course, or in none");
+            .WithSummary("Enroll the student in every requested course, or in none")
+            .RequireAuthorization()
+            .Produces<RejectionResponse>(StatusCodes.Status401Unauthorized);
 
         return app;
     }
@@ -26,8 +30,15 @@ public static class ConfirmEnrollmentEndpoint
             UnprocessableEntity<RejectionResponse>,
             Conflict<RejectionResponse>
         >
-    > Handle(int studentId, ConfirmEnrollmentRequest request, AppDbContext db, CancellationToken ct)
+    > Handle(
+        ConfirmEnrollmentRequest request,
+        ClaimsPrincipal user,
+        AppDbContext db,
+        CancellationToken ct
+    )
     {
+        var studentId = user.GetStudentId();
+
         // Load
         var studentRow = await db
             .Students.AsNoTracking()

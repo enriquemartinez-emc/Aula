@@ -1,3 +1,4 @@
+using Aula.Api.Shared.Auth;
 using Microsoft.EntityFrameworkCore;
 
 namespace Aula.Api.Shared.Persistence;
@@ -61,6 +62,8 @@ public static class DatabaseInitializer
             new Student
             {
                 Name = ana.Name,
+                Email = ana.Email,
+                PasswordHash = Passwords.Hash(SeedData.DemoPassword),
                 CurrentSemester = ana.CurrentSemester,
                 Records =
                 [

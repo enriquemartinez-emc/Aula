@@ -16,6 +16,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         modelBuilder.Entity<Student>(student =>
         {
             student.Property(s => s.Name).HasMaxLength(200);
+            student.Property(s => s.Email).HasMaxLength(254);
+            student.HasIndex(s => s.Email).IsUnique();
             student.ToTable(t =>
                 t.HasCheckConstraint("ck_students_semester", "\"CurrentSemester\" >= 1")
             );

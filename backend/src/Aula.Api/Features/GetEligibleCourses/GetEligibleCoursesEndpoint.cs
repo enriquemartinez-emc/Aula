@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Security.Claims;
+using Aula.Api.Shared.Auth;
 using Aula.Api.Shared.Domain;
 using Aula.Api.Shared.Http;
 using Aula.Api.Shared.Persistence;
@@ -11,18 +13,22 @@ public static class GetEligibleCoursesEndpoint
 {
     public static IEndpointRouteBuilder MapGetEligibleCourses(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/api/students/{studentId:int}/eligible-courses", Handle)
+        app.MapGet("/api/me/eligible-courses", Handle)
             .WithName("GetEligibleCourses")
             .WithTags("Courses")
-            .WithSummary("Courses the student is allowed to take");
+            .WithSummary("Courses the student is allowed to take")
+            .RequireAuthorization()
+            .Produces<RejectionResponse>(StatusCodes.Status401Unauthorized);
 
         return app;
     }
 
     private static async Task<
         Results<Ok<GetEligibleCoursesResponse>, NotFound<RejectionResponse>>
-    > Handle(int studentId, AppDbContext db, CancellationToken ct)
+    > Handle(ClaimsPrincipal user, AppDbContext db, CancellationToken ct)
     {
+        var studentId = user.GetStudentId();
+
         // Load
         var studentRow = await db
             .Students.AsNoTracking()

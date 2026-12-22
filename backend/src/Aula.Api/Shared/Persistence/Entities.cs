@@ -11,6 +11,10 @@ public sealed class Student
 {
     public int Id { get; set; }
     public required string Name { get; set; }
+
+    /// <summary>Sign-in name, stored lower-case.</summary>
+    public required string Email { get; set; }
+    public required string PasswordHash { get; set; }
     public int CurrentSemester { get; set; }
     public List<CourseRecord> Records { get; set; } = [];
 }

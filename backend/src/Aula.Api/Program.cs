@@ -1,6 +1,10 @@
 using System.Text.Json.Serialization;
 using Aula.Api.Features.ConfirmEnrollment;
+using Aula.Api.Features.GetCurrentStudent;
 using Aula.Api.Features.GetEligibleCourses;
+using Aula.Api.Features.Login;
+using Aula.Api.Features.Logout;
+using Aula.Api.Shared.Auth;
 using Aula.Api.Shared.Persistence;
 using Scalar.AspNetCore;
 
@@ -12,6 +16,7 @@ builder.AddNpgsqlDbContext<AppDbContext>("aula");
 
 // Add services to the container.
 builder.Services.AddProblemDetails();
+builder.Services.AddCookieSessions();
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
@@ -33,6 +38,9 @@ var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 app.UseExceptionHandler();
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())
 {
@@ -41,6 +49,9 @@ if (app.Environment.IsDevelopment())
     await app.InitializeDatabaseAsync();
 }
 
+app.MapLogin();
+app.MapLogout();
+app.MapGetCurrentStudent();
 app.MapGetEligibleCourses();
 app.MapConfirmEnrollment();
 

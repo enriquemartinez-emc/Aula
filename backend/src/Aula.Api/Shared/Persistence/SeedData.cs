@@ -18,6 +18,7 @@ public sealed record SeedCourse(
 
 public sealed record SeedStudent(
     string Name,
+    string Email,
     int CurrentSemester,
     IReadOnlyList<string> PassedCodes,
     IReadOnlyList<string> FailedCodes,
@@ -164,10 +165,14 @@ public static class SeedData
         ),
     ];
 
+    /// <summary>Password of the seeded accounts. Demo data only: the seeder runs in Development alone.</summary>
+    public const string DemoPassword = "aula-demo-2026";
+
     /// <summary>The single demo student (Id 1 on a fresh database). Every eligibility rule applies to her history.</summary>
     public static SeedStudent Ana { get; } =
         new(
             Name: "Ana Rivera",
+            Email: "ana@aula.test",
             CurrentSemester: 3,
             PassedCodes: ["MAT101", "PRG101", "ING101", "MAT102", "PRG102"],
             FailedCodes: ["FIS101"],
