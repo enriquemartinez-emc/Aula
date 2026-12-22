@@ -18,7 +18,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
   const { groups } = useNavigation();
 
   return (
-    <Sidebar {...props}>
+    <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>

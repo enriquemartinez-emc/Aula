@@ -1,6 +1,7 @@
+import type { LucideIcon } from 'lucide-react';
 import { matchPath } from 'react-router';
 
-export type NavItem = { title: string; to: string };
+export type NavItem = { title: string; to: string; icon: LucideIcon };
 export type NavGroup = { title: string; items: readonly NavItem[] };
 
 export type ResolvedNavItem = NavItem & { isActive: boolean };

@@ -1,15 +1,18 @@
 import { describe, expect, it } from 'vitest';
+import { CalendarDaysIcon } from 'lucide-react';
 import { resolveNavigation, type NavGroup } from './resolveNavigation';
+
+const icon = CalendarDaysIcon;
 
 const groups: NavGroup[] = [
   {
     title: 'Enrollment',
     items: [
-      { title: 'Eligible courses', to: '/courses' },
-      { title: 'Timetable', to: '/timetable' },
+      { title: 'Eligible courses', to: '/courses', icon },
+      { title: 'Timetable', to: '/timetable', icon },
     ],
   },
-  { title: 'Account', items: [{ title: 'Profile', to: '/profile' }] },
+  { title: 'Account', items: [{ title: 'Profile', to: '/profile', icon }] },
 ];
 
 describe('resolveNavigation', () => {
