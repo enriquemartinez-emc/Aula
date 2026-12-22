@@ -27,7 +27,10 @@ public sealed class AulaApp : IAsyncLifetime
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(5));
         var ct = timeout.Token;
 
+        // Plain HTTP: over HTTPS the health check needs a trusted development certificate, which a CI
+        // runner doesn't have.
         var builder = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Aula_AppHost>(
+            ["DOTNET_LAUNCH_PROFILE=http"],
             ct
         );
 
