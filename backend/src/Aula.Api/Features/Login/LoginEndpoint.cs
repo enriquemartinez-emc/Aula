@@ -11,7 +11,7 @@ public static class LoginEndpoint
 {
     public static IEndpointRouteBuilder MapLogin(this IEndpointRouteBuilder app)
     {
-        app.MapPost("/api/auth/login", Handle)
+        app.MapPost("/login", Handle)
             .WithName("Login")
             .WithTags("Auth")
             .WithSummary("Sign in with email and password")

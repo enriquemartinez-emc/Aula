@@ -13,12 +13,10 @@ public static class GetEligibleCoursesEndpoint
 {
     public static IEndpointRouteBuilder MapGetEligibleCourses(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/api/me/eligible-courses", Handle)
+        app.MapGet("/eligible-courses", Handle)
             .WithName("GetEligibleCourses")
             .WithTags("Courses")
-            .WithSummary("Courses the student is allowed to take")
-            .RequireAuthorization()
-            .Produces<RejectionResponse>(StatusCodes.Status401Unauthorized);
+            .WithSummary("Courses the student is allowed to take");
 
         return app;
     }

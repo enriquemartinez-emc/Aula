@@ -9,7 +9,7 @@ public static class LogoutEndpoint
     {
         // Anonymous on purpose: signing out an expired session should still clear the cookie.
         // The cast matters: with only HttpContext it would bind as a RequestDelegate and drop the result.
-        app.MapPost("/api/auth/logout", (Delegate)Handle)
+        app.MapPost("/logout", (Delegate)Handle)
             .WithName("Logout")
             .WithTags("Auth")
             .WithSummary("End the session")

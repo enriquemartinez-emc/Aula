@@ -12,12 +12,11 @@ public static class GetCurrentStudentEndpoint
 {
     public static IEndpointRouteBuilder MapGetCurrentStudent(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/api/auth/me", Handle)
+        app.MapGet("/me", Handle)
             .WithName("GetCurrentStudent")
             .WithTags("Auth")
             .WithSummary("The signed-in student")
-            .RequireAuthorization()
-            .Produces<RejectionResponse>(StatusCodes.Status401Unauthorized);
+            .RequireSession();
 
         return app;
     }

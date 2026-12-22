@@ -9,8 +9,10 @@ public static class AuthSetup
     public const string LoginRateLimitPolicy = "login";
 
     /// <summary>Cookie sessions for the same-origin SPA: no tokens reach JavaScript.</summary>
-    public static IServiceCollection AddCookieSessions(this IServiceCollection services)
+    public static WebApplicationBuilder AddCookieSessions(this WebApplicationBuilder builder)
     {
+        var services = builder.Services;
+
         services
             .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(options =>
@@ -61,6 +63,29 @@ public static class AuthSetup
             };
         });
 
-        return services;
+        return builder;
     }
+
+    /// <summary>Reads the session on each request. The rate limiter guards login.</summary>
+    public static WebApplication UseCookieSessions(this WebApplication app)
+    {
+        app.UseRateLimiter();
+        app.UseAuthentication();
+        app.UseAuthorization();
+
+        return app;
+    }
+
+    /// <summary>Requires a signed-in student and documents the 401 that comes otherwise.</summary>
+    public static TBuilder RequireSession<TBuilder>(this TBuilder builder)
+        where TBuilder : IEndpointConventionBuilder =>
+        builder
+            .RequireAuthorization()
+            .WithMetadata(
+                new ProducesResponseTypeMetadata(
+                    StatusCodes.Status401Unauthorized,
+                    typeof(RejectionResponse),
+                    ["application/json"]
+                )
+            );
 }

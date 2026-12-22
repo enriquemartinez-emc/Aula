@@ -13,12 +13,10 @@ public static class ChangeSectionEndpoint
 {
     public static IEndpointRouteBuilder MapChangeSection(this IEndpointRouteBuilder app)
     {
-        app.MapPut("/api/me/enrollments/{courseId:int}", Handle)
+        app.MapPut("/enrollments/{courseId:int}", Handle)
             .WithName("ChangeSection")
             .WithTags("Enrollments")
-            .WithSummary("Move an enrolled course to another of its sections")
-            .RequireAuthorization()
-            .Produces<RejectionResponse>(StatusCodes.Status401Unauthorized);
+            .WithSummary("Move an enrolled course to another of its sections");
 
         return app;
     }

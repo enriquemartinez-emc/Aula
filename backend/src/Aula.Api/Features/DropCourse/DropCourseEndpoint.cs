@@ -11,12 +11,10 @@ public static class DropCourseEndpoint
 {
     public static IEndpointRouteBuilder MapDropCourse(this IEndpointRouteBuilder app)
     {
-        app.MapDelete("/api/me/enrollments/{courseId:int}", Handle)
+        app.MapDelete("/enrollments/{courseId:int}", Handle)
             .WithName("DropCourse")
             .WithTags("Enrollments")
-            .WithSummary("Drop an enrolled course and free its seat")
-            .RequireAuthorization()
-            .Produces<RejectionResponse>(StatusCodes.Status401Unauthorized);
+            .WithSummary("Drop an enrolled course and free its seat");
 
         return app;
     }

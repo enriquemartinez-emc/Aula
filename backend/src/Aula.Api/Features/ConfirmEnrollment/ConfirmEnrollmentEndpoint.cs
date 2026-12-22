@@ -13,12 +13,10 @@ public static class ConfirmEnrollmentEndpoint
 {
     public static IEndpointRouteBuilder MapConfirmEnrollment(this IEndpointRouteBuilder app)
     {
-        app.MapPost("/api/me/enrollments", Handle)
+        app.MapPost("/enrollments", Handle)
             .WithName("ConfirmEnrollment")
             .WithTags("Enrollments")
-            .WithSummary("Enroll the student in every requested course, or in none")
-            .RequireAuthorization()
-            .Produces<RejectionResponse>(StatusCodes.Status401Unauthorized);
+            .WithSummary("Enroll the student in every requested course, or in none");
 
         return app;
     }
