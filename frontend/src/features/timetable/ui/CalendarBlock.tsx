@@ -18,7 +18,7 @@ export function EnrolledBlock({ block }: { block: CalendarBlockModel }) {
       style={position(block)}
     >
       <p className="font-semibold">{block.code}</p>
-      <p className="truncate text-muted-foreground">{block.name}</p>
+      <p className="truncate text-foreground/80">{block.name}</p>
     </div>
   );
 }

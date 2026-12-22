@@ -14,7 +14,7 @@ export function CoursePane({ studentLabel, timetable }: CoursePaneProps) {
   return (
     <section
       aria-label="Eligible courses"
-      className="flex min-h-0 flex-col border-b lg:border-r lg:border-b-0"
+      className="flex min-h-0 flex-col border-b bg-muted lg:border-r lg:border-b-0 dark:bg-background"
     >
       {studentLabel && (
         <p className="shrink-0 border-b px-3 py-2 text-sm text-muted-foreground">
@@ -30,10 +30,10 @@ export function CoursePane({ studentLabel, timetable }: CoursePaneProps) {
         ) : (
           groups.map((group) => (
             <div key={group.semester}>
-              <h2 className="sticky top-0 z-10 bg-background/95 px-3 py-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase backdrop-blur">
+              <h2 className="sticky top-0 z-10 bg-muted/95 px-3 py-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase backdrop-blur dark:bg-background/95">
                 Semester {group.semester}
               </h2>
-              <ul className="space-y-1.5 px-3 pb-3">
+              <ul className="space-y-2 px-3 pt-0.5 pb-3">
                 {group.rows.map((row) => (
                   <CourseRow
                     key={row.course.id}
