@@ -28,7 +28,8 @@ public sealed record EnrolledSectionSummary(
     string Code,
     string Name,
     int SectionId,
-    IReadOnlyList<MeetingSummary> Meetings
+    IReadOnlyList<MeetingSummary> Meetings,
+    IReadOnlyList<SectionSummary> Sections
 );
 
 public sealed record MeetingSummary(DayOfWeek Day, TimeOnly Start, TimeOnly End);

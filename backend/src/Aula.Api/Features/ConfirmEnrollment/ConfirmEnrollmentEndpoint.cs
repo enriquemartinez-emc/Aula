@@ -39,6 +39,11 @@ public static class ConfirmEnrollmentEndpoint
     {
         var studentId = user.GetStudentId();
 
+        // Locked before loading, so a second request from the same student validates against what
+        // the first committed. Leaving without CommitAsync rolls back.
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await db.LockStudentAsync(studentId, ct);
+
         // Load
         var studentRow = await db
             .Students.AsNoTracking()
@@ -106,24 +111,9 @@ public static class ConfirmEnrollmentEndpoint
                     .. row.Sections.Select(section => new OfferedSection(
                         section.Id,
                         [
-                            .. section.Meetings.Select(meeting =>
-                            {
-                                if (
-                                    !TimeSlot.TryCreate(
-                                        meeting.Day,
-                                        meeting.StartTime,
-                                        meeting.EndTime,
-                                        out var slot
-                                    )
-                                )
-                                {
-                                    throw new InvalidOperationException(
-                                        $"Course {row.Code} has an invalid persisted meeting."
-                                    );
-                                }
-
-                                return slot;
-                            }),
+                            .. section.Meetings.Select(m =>
+                                TimeSlot.FromPersisted(m.Day, m.StartTime, m.EndTime)
+                            ),
                         ]
                     )),
                 ]
@@ -195,9 +185,7 @@ public static class ConfirmEnrollmentEndpoint
             };
         }
 
-        // Atomic commit: every seat and every record, or nothing. Leaving without CommitAsync rolls back.
-        await using var transaction = await db.Database.BeginTransactionAsync(ct);
-
+        // Atomic commit: every seat and every record, or nothing.
         // Seats are taken in ascending course id so concurrent batches lock rows in the same order.
         var fullCourseIds = new List<int>();
         foreach (var choice in validated.Enrollment.Choices)
@@ -233,10 +221,10 @@ public static class ConfirmEnrollmentEndpoint
         {
             var recorded = await db.Database.ExecuteSqlInterpolatedAsync(
                 $"""
-                INSERT INTO "CourseRecords" ("StudentId", "CourseId", "Status", "SectionId")
-                VALUES ({studentId}, {choice.Course.Id}, {enrolled}, {choice.Section.Id})
+                INSERT INTO "CourseRecords" ("StudentId", "CourseId", "Status", "SectionId", "FailedBefore")
+                VALUES ({studentId}, {choice.Course.Id}, {enrolled}, {choice.Section.Id}, FALSE)
                 ON CONFLICT ("StudentId", "CourseId")
-                DO UPDATE SET "Status" = {enrolled}, "SectionId" = {choice.Section.Id}
+                DO UPDATE SET "Status" = {enrolled}, "SectionId" = {choice.Section.Id}, "FailedBefore" = TRUE
                 WHERE "CourseRecords"."Status" = {failed}
                 """,
                 ct

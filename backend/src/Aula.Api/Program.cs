@@ -1,5 +1,7 @@
 using System.Text.Json.Serialization;
+using Aula.Api.Features.ChangeSection;
 using Aula.Api.Features.ConfirmEnrollment;
+using Aula.Api.Features.DropCourse;
 using Aula.Api.Features.GetCurrentStudent;
 using Aula.Api.Features.GetEligibleCourses;
 using Aula.Api.Features.Login;
@@ -12,7 +14,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add service defaults & Aspire client integrations.
 builder.AddServiceDefaults();
-builder.AddNpgsqlDbContext<AppDbContext>("aula");
+
+// Retries off: they forbid queries inside a hand-opened transaction, which the enrollment writes need.
+builder.AddNpgsqlDbContext<AppDbContext>("aula", settings => settings.DisableRetry = true);
 
 // Add services to the container.
 builder.Services.AddProblemDetails();
@@ -54,6 +58,8 @@ app.MapLogout();
 app.MapGetCurrentStudent();
 app.MapGetEligibleCourses();
 app.MapConfirmEnrollment();
+app.MapChangeSection();
+app.MapDropCourse();
 
 app.MapDefaultEndpoints();
 

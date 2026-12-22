@@ -97,24 +97,9 @@ public static class GetEligibleCoursesEndpoint
                     .. row.Sections.Select(section => new OfferedSection(
                         section.Id,
                         [
-                            .. section.Meetings.Select(meeting =>
-                            {
-                                if (
-                                    !TimeSlot.TryCreate(
-                                        meeting.Day,
-                                        meeting.StartTime,
-                                        meeting.EndTime,
-                                        out var slot
-                                    )
-                                )
-                                {
-                                    throw new InvalidOperationException(
-                                        $"Course {row.Code} has an invalid persisted meeting."
-                                    );
-                                }
-
-                                return slot;
-                            }),
+                            .. section.Meetings.Select(m =>
+                                TimeSlot.FromPersisted(m.Day, m.StartTime, m.EndTime)
+                            ),
                         ]
                     )),
                 ]
@@ -179,13 +164,15 @@ public static class GetEligibleCoursesEndpoint
             .Select(enrolled =>
             {
                 var course = catalogById[enrolled.CourseId];
-                var section = course.Sections.Single(section => section.Id == enrolled.SectionId);
+                var sections = EligibilityRules.InDisplayOrder(course.Sections);
+                var section = sections.Single(section => section.Id == enrolled.SectionId);
                 return new EnrolledSectionSummary(
                     course.Id,
                     course.Code,
                     course.Name,
                     section.Id,
-                    ToSummary(section).Meetings
+                    ToSummary(section).Meetings,
+                    [.. sections.Select(ToSummary)]
                 );
             })
             .ToList();

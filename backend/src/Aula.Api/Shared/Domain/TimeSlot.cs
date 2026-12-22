@@ -33,6 +33,14 @@ public sealed record TimeSlot
         return true;
     }
 
+    /// <summary>For values read back from the database, where an invalid slot is a bug, not an input.</summary>
+    public static TimeSlot FromPersisted(DayOfWeek day, TimeOnly start, TimeOnly end) =>
+        TryCreate(day, start, end, out var slot)
+            ? slot
+            : throw new InvalidOperationException(
+                $"Invalid persisted meeting: {day} {start}-{end}."
+            );
+
     /// <summary>Same day and strictly overlapping ranges. Back-to-back slots do not overlap.</summary>
     public bool Overlaps(TimeSlot other) =>
         Day == other.Day && Start < other.End && other.Start < End;

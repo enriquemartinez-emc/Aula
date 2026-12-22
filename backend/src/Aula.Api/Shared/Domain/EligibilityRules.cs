@@ -86,28 +86,28 @@ public static class EligibilityRules
             .Select(course => new EligibleCourse(
                 course with
                 {
-                    Sections =
-                    [
-                        .. course
-                            .Sections.OrderBy(section => section.Id)
-                            .Select(section =>
-                                section with
-                                {
-                                    Meetings =
-                                    [
-                                        .. section
-                                            .Meetings.OrderBy(WeekdayOrder)
-                                            .ThenBy(m => m.Start),
-                                    ],
-                                }
-                            ),
-                    ],
+                    Sections = InDisplayOrder(course.Sections),
                 }
             ))
             .ToList();
 
         return new EligibilityOutcome.Eligible(student, eligible);
     }
+
+    /// <summary>Sections by id (A, B...), each with its meetings Monday-first.</summary>
+    public static IReadOnlyList<OfferedSection> InDisplayOrder(
+        IReadOnlyList<OfferedSection> sections
+    ) =>
+        [
+            .. sections
+                .OrderBy(section => section.Id)
+                .Select(section =>
+                    section with
+                    {
+                        Meetings = [.. section.Meetings.OrderBy(WeekdayOrder).ThenBy(m => m.Start)],
+                    }
+                ),
+        ];
 
     // Monday-first week; DayOfWeek.Sunday is 0 in .NET.
     private static int WeekdayOrder(TimeSlot slot) => ((int)slot.Day + 6) % 7;

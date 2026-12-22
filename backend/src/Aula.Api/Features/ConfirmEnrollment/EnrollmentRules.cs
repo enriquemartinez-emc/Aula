@@ -23,15 +23,6 @@ public sealed record ValidatedEnrollment
     }
 }
 
-/// <summary>One shared range between a requested course and another course the student would attend.</summary>
-public sealed record CourseOverlap(
-    int CourseId,
-    int OtherCourseId,
-    DayOfWeek Day,
-    TimeOnly Start,
-    TimeOnly End
-);
-
 public abstract record EnrollmentOutcome
 {
     private EnrollmentOutcome() { }
@@ -58,8 +49,6 @@ public abstract record EnrollmentOutcome
 
 public static class EnrollmentRules
 {
-    private sealed record Booked(int CourseId, IReadOnlyList<TimeSlot> Meetings);
-
     /// <summary>
     /// Checks, in this order: the student exists, something was selected, no course is selected twice, every
     /// course exists, every section belongs to its course, every course is eligible (same rules as
@@ -149,7 +138,7 @@ public static class EnrollmentRules
             .ToList();
 
         var chosen = choices
-            .Select(choice => new Booked(choice.Course.Id, choice.Section.Meetings))
+            .Select(choice => new BookedCourse(choice.Course.Id, choice.Section.Meetings))
             .ToList();
         var enrolled = student
             .Enrolled.Select(e =>
@@ -157,10 +146,10 @@ public static class EnrollmentRules
                     .GetValueOrDefault(e.CourseId)
                     ?.Sections.FirstOrDefault(s => s.Id == e.SectionId)
                     is { } section
-                    ? new Booked(e.CourseId, section.Meetings)
+                    ? new BookedCourse(e.CourseId, section.Meetings)
                     : null
             )
-            .OfType<Booked>()
+            .OfType<BookedCourse>()
             .ToList();
 
         // Each chosen section against the ones after it, and against everything already enrolled.
@@ -170,7 +159,7 @@ public static class EnrollmentRules
                     chosen
                         .Skip(index + 1)
                         .Concat(enrolled)
-                        .SelectMany(other => Overlaps(booked, other))
+                        .SelectMany(other => ScheduleRules.Overlaps(booked, other))
             )
             .ToList();
         if (conflicts.Count > 0)
@@ -180,17 +169,4 @@ public static class EnrollmentRules
 
         return new EnrollmentOutcome.Validated(new ValidatedEnrollment(student, choices));
     }
-
-    private static IEnumerable<CourseOverlap> Overlaps(Booked booked, Booked other) =>
-        from meeting in booked.Meetings
-        from otherMeeting in other.Meetings
-        let shared = meeting.Intersection(otherMeeting)
-        where shared is not null
-        select new CourseOverlap(
-            booked.CourseId,
-            other.CourseId,
-            shared.Day,
-            shared.Start,
-            shared.End
-        );
 }

@@ -68,5 +68,9 @@ public sealed class CourseRecord
     /// <summary>The section the student is in. Set while <c>Enrolled</c>, null otherwise.</summary>
     public int? SectionId { get; set; }
     public CourseSection? Section { get; set; }
+
+    /// <summary>Set while retaking a failed course, so that dropping it restores the failure.</summary>
+    public bool FailedBefore { get; set; }
+
     public Course Course { get; set; } = null!;
 }

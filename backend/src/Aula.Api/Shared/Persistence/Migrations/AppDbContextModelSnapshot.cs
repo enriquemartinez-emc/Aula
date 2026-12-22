@@ -127,6 +127,9 @@ namespace Aula.Api.Shared.Persistence.Migrations
                     b.Property<int>("CourseId")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("FailedBefore")
+                        .HasColumnType("boolean");
+
                     b.Property<int?>("SectionId")
                         .HasColumnType("integer");
 
