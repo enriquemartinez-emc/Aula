@@ -21,7 +21,15 @@ internal static class EligibilityTestData
                 seed.Credits,
                 seed.Semester,
                 [.. seed.Prerequisites.Select(code => new PrerequisiteRef(idByCode[code], code))],
-                [.. seed.Meetings.Select(m => Slot(m.Day, m.Start, m.End))]
+                [
+                    .. seed.Sections.Select(
+                        (section, index) =>
+                            new OfferedSection(
+                                SectionId(idByCode[seed.Code], index),
+                                [.. section.Meetings.Select(m => Slot(m.Day, m.Start, m.End))]
+                            )
+                    ),
+                ]
             )),
         ];
     }
@@ -36,7 +44,12 @@ internal static class EligibilityTestData
             ana.Name,
             ana.CurrentSemester,
             [.. ana.PassedCodes.Select(code => new PassedCourse(IdOf(code)))],
-            ana.EnrolledCodes.Select(IdOf).ToHashSet()
+            [
+                .. ana.EnrolledCodes.Select(code => new EnrolledSection(
+                    IdOf(code),
+                    SectionId(IdOf(code))
+                )),
+            ]
         );
     }
 
@@ -48,7 +61,12 @@ internal static class EligibilityTestData
             4,
             semester,
             [.. prerequisiteIds.Select(p => new PrerequisiteRef(p, $"C{p:000}"))],
-            [Slot(DayOfWeek.Monday, new TimeOnly(8, 0), new TimeOnly(10, 0))]
+            [
+                new OfferedSection(
+                    SectionId(id),
+                    [Slot(DayOfWeek.Monday, new TimeOnly(8, 0), new TimeOnly(10, 0))]
+                ),
+            ]
         );
 
     public static StudentProfile Student(
@@ -61,8 +79,11 @@ internal static class EligibilityTestData
             "Test Student",
             currentSemester,
             [.. (passed ?? []).Select(id => new PassedCourse(id))],
-            (enrolled ?? []).ToHashSet()
+            [.. (enrolled ?? []).Select(id => new EnrolledSection(id, SectionId(id)))]
         );
+
+    /// <summary>Test section ids: the first section of course 4 is 41, the second 42.</summary>
+    public static int SectionId(int courseId, int index = 0) => courseId * 10 + index + 1;
 
     public static TimeSlot Slot(DayOfWeek day, TimeOnly start, TimeOnly end) =>
         TimeSlot.TryCreate(day, start, end, out var slot)

@@ -38,7 +38,12 @@ public static class GetEligibleCoursesEndpoint
         var records = await db
             .CourseRecords.AsNoTracking()
             .Where(record => record.StudentId == studentId)
-            .Select(record => new { record.CourseId, record.Status })
+            .Select(record => new
+            {
+                record.CourseId,
+                record.Status,
+                record.SectionId,
+            })
             .ToListAsync(ct);
 
         var courseRows = await db
@@ -50,18 +55,25 @@ public static class GetEligibleCoursesEndpoint
                 course.Name,
                 course.Credits,
                 course.Semester,
+                SeatsLeft = course.MaxCapacity - course.EnrolledCount,
                 Prerequisites = course
                     .Prerequisites.Select(prerequisite => new PrerequisiteRef(
                         prerequisite.PrerequisiteCourseId,
                         prerequisite.Prerequisite.Code
                     ))
                     .ToList(),
-                Meetings = course
-                    .Meetings.Select(meeting => new
+                Sections = course
+                    .Sections.Select(section => new
                     {
-                        meeting.Day,
-                        meeting.StartTime,
-                        meeting.EndTime,
+                        section.Id,
+                        Meetings = section
+                            .Meetings.Select(meeting => new
+                            {
+                                meeting.Day,
+                                meeting.StartTime,
+                                meeting.EndTime,
+                            })
+                            .ToList(),
                     })
                     .ToList(),
             })
@@ -76,24 +88,29 @@ public static class GetEligibleCoursesEndpoint
                 row.Semester,
                 row.Prerequisites,
                 [
-                    .. row.Meetings.Select(meeting =>
-                    {
-                        if (
-                            !TimeSlot.TryCreate(
-                                meeting.Day,
-                                meeting.StartTime,
-                                meeting.EndTime,
-                                out var slot
-                            )
-                        )
-                        {
-                            throw new InvalidOperationException(
-                                $"Course {row.Code} has an invalid persisted meeting."
-                            );
-                        }
+                    .. row.Sections.Select(section => new OfferedSection(
+                        section.Id,
+                        [
+                            .. section.Meetings.Select(meeting =>
+                            {
+                                if (
+                                    !TimeSlot.TryCreate(
+                                        meeting.Day,
+                                        meeting.StartTime,
+                                        meeting.EndTime,
+                                        out var slot
+                                    )
+                                )
+                                {
+                                    throw new InvalidOperationException(
+                                        $"Course {row.Code} has an invalid persisted meeting."
+                                    );
+                                }
 
-                        return slot;
-                    }),
+                                return slot;
+                            }),
+                        ]
+                    )),
                 ]
             ))
             .ToList();
@@ -103,10 +120,10 @@ public static class GetEligibleCoursesEndpoint
             .Select(record => new PassedCourse(record.CourseId))
             .ToList();
 
-        var enrolledCourseIds = records
-            .Where(record => record.Status == CourseRecordStatus.Enrolled)
-            .Select(record => record.CourseId)
-            .ToHashSet();
+        var enrolledSections = records
+            .Where(record => record is { Status: CourseRecordStatus.Enrolled, SectionId: not null })
+            .Select(record => new EnrolledSection(record.CourseId, record.SectionId!.Value))
+            .ToList();
 
         StudentProfile? studentProfile = studentRow is null
             ? null
@@ -115,7 +132,7 @@ public static class GetEligibleCoursesEndpoint
                 studentRow.Name,
                 studentRow.CurrentSemester,
                 passedCourses,
-                enrolledCourseIds
+                enrolledSections
             );
 
         // Validate
@@ -134,6 +151,8 @@ public static class GetEligibleCoursesEndpoint
         }
 
         // Respond
+        var seatsLeftByCourse = courseRows.ToDictionary(row => row.Id, row => row.SeatsLeft);
+
         var courseSummaries = eligible
             .Courses.Select(eligibleCourse => eligibleCourse.Course)
             .Select(course => new EligibleCourseSummary(
@@ -143,14 +162,26 @@ public static class GetEligibleCoursesEndpoint
                 course.Credits,
                 course.Semester,
                 [.. course.Prerequisites.Select(prerequisite => prerequisite.Code)],
-                [
-                    .. course.Meetings.Select(slot => new MeetingSummary(
-                        slot.Day,
-                        slot.Start,
-                        slot.End
-                    )),
-                ]
+                seatsLeftByCourse[course.Id],
+                [.. course.Sections.Select(ToSummary)]
             ))
+            .ToList();
+
+        var catalogById = catalog.ToDictionary(course => course.Id);
+        var enrolledSummaries = eligible
+            .Student.Enrolled.OrderBy(enrolled => enrolled.CourseId)
+            .Select(enrolled =>
+            {
+                var course = catalogById[enrolled.CourseId];
+                var section = course.Sections.Single(section => section.Id == enrolled.SectionId);
+                return new EnrolledSectionSummary(
+                    course.Id,
+                    course.Code,
+                    course.Name,
+                    section.Id,
+                    ToSummary(section).Meetings
+                );
+            })
             .ToList();
 
         var studentSummary = new StudentSummary(
@@ -159,6 +190,14 @@ public static class GetEligibleCoursesEndpoint
             eligible.Student.CurrentSemester
         );
 
-        return TypedResults.Ok(new GetEligibleCoursesResponse(studentSummary, courseSummaries));
+        return TypedResults.Ok(
+            new GetEligibleCoursesResponse(studentSummary, courseSummaries, enrolledSummaries)
+        );
     }
+
+    private static SectionSummary ToSummary(OfferedSection section) =>
+        new(
+            section.Id,
+            [.. section.Meetings.Select(slot => new MeetingSummary(slot.Day, slot.Start, slot.End))]
+        );
 }

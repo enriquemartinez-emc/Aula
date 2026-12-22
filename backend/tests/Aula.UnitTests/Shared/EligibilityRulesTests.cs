@@ -155,7 +155,7 @@ public class EligibilityRulesTests
 
         var algorithms = outcome.Courses.Single(c => c.Course.Code == "ALG201").Course;
         Assert.Collection(
-            algorithms.Meetings,
+            algorithms.Sections[0].Meetings,
             tuesday =>
             {
                 Assert.Equal(DayOfWeek.Tuesday, tuesday.Day);
@@ -176,12 +176,17 @@ public class EligibilityRulesTests
     {
         var course = Course(1, 1) with
         {
-            Meetings =
+            Sections =
             [
-                Slot(DayOfWeek.Sunday, new TimeOnly(9, 0), new TimeOnly(10, 0)),
-                Slot(DayOfWeek.Wednesday, new TimeOnly(17, 0), new TimeOnly(19, 0)),
-                Slot(DayOfWeek.Monday, new TimeOnly(14, 0), new TimeOnly(16, 0)),
-                Slot(DayOfWeek.Monday, new TimeOnly(8, 0), new TimeOnly(10, 0)),
+                new OfferedSection(
+                    SectionId(1),
+                    [
+                        Slot(DayOfWeek.Sunday, new TimeOnly(9, 0), new TimeOnly(10, 0)),
+                        Slot(DayOfWeek.Wednesday, new TimeOnly(17, 0), new TimeOnly(19, 0)),
+                        Slot(DayOfWeek.Monday, new TimeOnly(14, 0), new TimeOnly(16, 0)),
+                        Slot(DayOfWeek.Monday, new TimeOnly(8, 0), new TimeOnly(10, 0)),
+                    ]
+                ),
             ],
         };
 
@@ -196,7 +201,31 @@ public class EligibilityRulesTests
                 (DayOfWeek.Wednesday, new TimeOnly(17, 0)),
                 (DayOfWeek.Sunday, new TimeOnly(9, 0)),
             ],
-            outcome.Courses.Single().Course.Meetings.Select(m => (m.Day, m.Start))
+            outcome.Courses.Single().Course.Sections.Single().Meetings.Select(m => (m.Day, m.Start))
         );
+    }
+
+    [Fact]
+    public void Every_seeded_course_is_offered_in_two_sections_in_seed_order()
+    {
+        var catalog = SeededCatalog();
+        var ana = Ana(catalog);
+
+        var outcome = Assert.IsType<EligibilityOutcome.Eligible>(
+            EligibilityRules.Evaluate(ana.Id, ana, catalog)
+        );
+
+        Assert.All(outcome.Courses, c => Assert.Equal(2, c.Course.Sections.Count));
+        Assert.All(outcome.Courses, c =>
+            Assert.True(c.Course.Sections[0].Id < c.Course.Sections[1].Id)
+        );
+    }
+
+    [Fact]
+    public void A_student_enrolled_in_a_section_is_enrolled_in_the_course()
+    {
+        var student = Student(2) with { Enrolled = [new EnrolledSection(1, SectionId(1, 1))] };
+
+        Assert.Empty(EligibleIds(student, [Course(1, 1)]));
     }
 }

@@ -27,13 +27,19 @@ public static class DatabaseInitializer
                 Semester = seed.Semester,
                 MaxCapacity = seed.MaxCapacity,
                 EnrolledCount = seed.EnrolledCount,
-                Meetings =
+                Sections =
                 [
-                    .. seed.Meetings.Select(m => new CourseMeeting
+                    .. seed.Sections.Select(section => new CourseSection
                     {
-                        Day = m.Day,
-                        StartTime = m.Start,
-                        EndTime = m.End,
+                        Meetings =
+                        [
+                            .. section.Meetings.Select(m => new CourseMeeting
+                            {
+                                Day = m.Day,
+                                StartTime = m.Start,
+                                EndTime = m.End,
+                            }),
+                        ],
                     }),
                 ],
             }
@@ -75,6 +81,12 @@ public static class DatabaseInitializer
         await db.SaveChangesAsync();
     }
 
+    // An enrolled record points at the course's first section (A); other records have none.
     private static CourseRecord Record(Course course, CourseRecordStatus status) =>
-        new() { Course = course, Status = status };
+        new()
+        {
+            Course = course,
+            Status = status,
+            Section = status == CourseRecordStatus.Enrolled ? course.Sections[0] : null,
+        };
 }

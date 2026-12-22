@@ -4,6 +4,9 @@ namespace Aula.Api.Shared.Domain;
 
 public sealed record PrerequisiteRef(int CourseId, string Code);
 
+/// <summary>One weekly timeslot option a course is offered in.</summary>
+public sealed record OfferedSection(int Id, IReadOnlyList<TimeSlot> Meetings);
+
 public sealed record CourseCandidate(
     int Id,
     string Code,
@@ -11,7 +14,7 @@ public sealed record CourseCandidate(
     int Credits,
     int Semester,
     IReadOnlyList<PrerequisiteRef> Prerequisites,
-    IReadOnlyList<TimeSlot> Meetings
+    IReadOnlyList<OfferedSection> Sections
 );
 
 /// <summary>A course the student has passed. Only built from a persisted <c>Passed</c> record.</summary>
@@ -22,12 +25,15 @@ public sealed record PassedCourse
     internal PassedCourse(int courseId) => CourseId = courseId;
 }
 
+/// <summary>A course the student is enrolled in, and the section they chose.</summary>
+public sealed record EnrolledSection(int CourseId, int SectionId);
+
 public sealed record StudentProfile(
     int Id,
     string Name,
     int CurrentSemester,
     IReadOnlyList<PassedCourse> Passed,
-    IReadOnlySet<int> EnrolledCourseIds
+    IReadOnlyList<EnrolledSection> Enrolled
 );
 
 /// <summary>A course that satisfied every eligibility rule. Only <see cref="EligibilityRules"/> can build one.</summary>
@@ -66,12 +72,13 @@ public static class EligibilityRules
         }
 
         var passedIds = student.Passed.Select(p => p.CourseId).ToHashSet();
+        var enrolledIds = student.Enrolled.Select(e => e.CourseId).ToHashSet();
 
         var eligible = catalog
             .Where(course =>
                 course.Semester <= student.CurrentSemester
                 && !passedIds.Contains(course.Id)
-                && !student.EnrolledCourseIds.Contains(course.Id)
+                && !enrolledIds.Contains(course.Id)
                 && course.Prerequisites.All(p => passedIds.Contains(p.CourseId))
             )
             .OrderBy(course => course.Semester)
@@ -79,7 +86,22 @@ public static class EligibilityRules
             .Select(course => new EligibleCourse(
                 course with
                 {
-                    Meetings = [.. course.Meetings.OrderBy(WeekdayOrder).ThenBy(m => m.Start)],
+                    Sections =
+                    [
+                        .. course
+                            .Sections.OrderBy(section => section.Id)
+                            .Select(section =>
+                                section with
+                                {
+                                    Meetings =
+                                    [
+                                        .. section
+                                            .Meetings.OrderBy(WeekdayOrder)
+                                            .ThenBy(m => m.Start),
+                                    ],
+                                }
+                            ),
+                    ],
                 }
             ))
             .ToList();

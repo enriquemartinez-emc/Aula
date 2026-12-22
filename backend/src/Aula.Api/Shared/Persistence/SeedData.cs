@@ -2,13 +2,16 @@ namespace Aula.Api.Shared.Persistence;
 
 public sealed record SeedMeeting(DayOfWeek Day, TimeOnly Start, TimeOnly End);
 
+/// <summary>One weekly timeslot option of a course.</summary>
+public sealed record SeedSection(IReadOnlyList<SeedMeeting> Meetings);
+
 public sealed record SeedCourse(
     string Code,
     string Name,
     int Credits,
     int Semester,
     IReadOnlyList<string> Prerequisites,
-    IReadOnlyList<SeedMeeting> Meetings,
+    IReadOnlyList<SeedSection> Sections,
     int MaxCapacity = 30,
     int EnrolledCount = 0
 );
@@ -24,6 +27,17 @@ public sealed record SeedStudent(
 /// <summary>Pure static seed definition. Shared by the seeder and the unit tests (no DB involved).</summary>
 public static class SeedData
 {
+    private const DayOfWeek Mon = DayOfWeek.Monday;
+    private const DayOfWeek Tue = DayOfWeek.Tuesday;
+    private const DayOfWeek Wed = DayOfWeek.Wednesday;
+    private const DayOfWeek Thu = DayOfWeek.Thursday;
+    private const DayOfWeek Fri = DayOfWeek.Friday;
+
+    /// <summary>
+    /// Every course is offered in two sections: A is the first, B the alternative. Capacities are per course;
+    /// <c>EnrolledCount</c> includes students the demo doesn't model (EST201's 18 includes Ana), and ALG201 is
+    /// deliberately full.
+    /// </summary>
     public static IReadOnlyList<SeedCourse> Courses { get; } =
     [
         new(
@@ -32,7 +46,7 @@ public static class SeedData
             6,
             1,
             [],
-            Weekly([DayOfWeek.Monday, DayOfWeek.Wednesday], 8, 10)
+            Offered(Weekly([Mon, Wed], 8, 10), Weekly([Tue, Thu], 16, 18))
         ),
         new(
             "PRG101",
@@ -40,16 +54,23 @@ public static class SeedData
             6,
             1,
             [],
-            Weekly([DayOfWeek.Tuesday, DayOfWeek.Thursday], 8, 10)
+            Offered(Weekly([Tue, Thu], 8, 10), Weekly([Mon, Wed], 12, 14))
         ),
-        new("ING101", "Academic English", 3, 1, [], Weekly([DayOfWeek.Friday], 8, 10)),
+        new(
+            "ING101",
+            "Academic English",
+            3,
+            1,
+            [],
+            Offered(Weekly([Fri], 8, 10), Weekly([Thu], 16, 18))
+        ),
         new(
             "MAT102",
             "Calculus II",
             6,
             2,
             ["MAT101"],
-            Weekly([DayOfWeek.Monday, DayOfWeek.Wednesday], 10, 12)
+            Offered(Weekly([Mon, Wed], 10, 12), Weekly([Tue, Thu], 12, 14))
         ),
         new(
             "PRG102",
@@ -57,7 +78,7 @@ public static class SeedData
             6,
             2,
             ["PRG101"],
-            Weekly([DayOfWeek.Tuesday, DayOfWeek.Thursday], 10, 12)
+            Offered(Weekly([Tue, Thu], 10, 12), Weekly([Mon, Wed], 14, 16))
         ),
         new(
             "FIS101",
@@ -65,7 +86,7 @@ public static class SeedData
             5,
             2,
             ["MAT101"],
-            Weekly([DayOfWeek.Monday, DayOfWeek.Wednesday], 14, 16),
+            Offered(Weekly([Mon, Wed], 14, 16), Weekly([Tue, Thu], 12, 14)),
             MaxCapacity: 30,
             EnrolledCount: 12
         ),
@@ -75,7 +96,7 @@ public static class SeedData
             4,
             3,
             ["MAT102"],
-            Weekly([DayOfWeek.Tuesday, DayOfWeek.Thursday], 14, 16),
+            Offered(Weekly([Tue, Thu], 14, 16), Weekly([Mon, Wed], 12, 14)),
             MaxCapacity: 30,
             EnrolledCount: 18
         ),
@@ -85,7 +106,7 @@ public static class SeedData
             5,
             3,
             ["PRG102"],
-            Weekly([DayOfWeek.Monday, DayOfWeek.Wednesday], 16, 18),
+            Offered(Weekly([Mon, Wed], 16, 18), Weekly([Tue, Thu], 10, 12)),
             MaxCapacity: 25,
             EnrolledCount: 10
         ),
@@ -95,10 +116,16 @@ public static class SeedData
             6,
             3,
             ["PRG102", "MAT102"],
-            [
-                new(DayOfWeek.Tuesday, new TimeOnly(16, 0), new TimeOnly(18, 0)),
-                new(DayOfWeek.Wednesday, new TimeOnly(17, 0), new TimeOnly(19, 0)),
-            ],
+            Offered(
+                [
+                    new(Tue, new TimeOnly(16, 0), new TimeOnly(18, 0)),
+                    new(Wed, new TimeOnly(17, 0), new TimeOnly(19, 0)),
+                ],
+                [
+                    new(Mon, new TimeOnly(10, 0), new TimeOnly(12, 0)),
+                    new(Fri, new TimeOnly(14, 0), new TimeOnly(16, 0)),
+                ]
+            ),
             MaxCapacity: 20,
             EnrolledCount: 20
         ),
@@ -108,19 +135,32 @@ public static class SeedData
             5,
             3,
             ["FIS101"],
-            [
-                new(DayOfWeek.Friday, new TimeOnly(10, 0), new TimeOnly(12, 0)),
-                new(DayOfWeek.Friday, new TimeOnly(14, 0), new TimeOnly(16, 0)),
-            ]
+            Offered(
+                [
+                    new(Fri, new TimeOnly(10, 0), new TimeOnly(12, 0)),
+                    new(Fri, new TimeOnly(14, 0), new TimeOnly(16, 0)),
+                ],
+                [
+                    new(Thu, new TimeOnly(8, 0), new TimeOnly(10, 0)),
+                    new(Thu, new TimeOnly(14, 0), new TimeOnly(16, 0)),
+                ]
+            )
         ),
-        new("WEB301", "Web Development", 4, 4, ["PRG102"], Weekly([DayOfWeek.Thursday], 18, 20)),
+        new(
+            "WEB301",
+            "Web Development",
+            4,
+            4,
+            ["PRG102"],
+            Offered(Weekly([Thu], 18, 20), Weekly([Mon], 18, 20))
+        ),
         new(
             "SOF301",
             "Software Engineering",
             6,
             4,
             ["ALG201", "BDD201"],
-            Weekly([DayOfWeek.Friday], 16, 18)
+            Offered(Weekly([Fri], 16, 18), Weekly([Wed], 18, 20))
         ),
     ];
 
@@ -133,6 +173,11 @@ public static class SeedData
             FailedCodes: ["FIS101"],
             EnrolledCodes: ["EST201"]
         );
+
+    private static SeedSection[] Offered(
+        IReadOnlyList<SeedMeeting> sectionA,
+        IReadOnlyList<SeedMeeting> sectionB
+    ) => [new(sectionA), new(sectionB)];
 
     private static SeedMeeting[] Weekly(DayOfWeek[] days, int startHour, int endHour) =>
         [

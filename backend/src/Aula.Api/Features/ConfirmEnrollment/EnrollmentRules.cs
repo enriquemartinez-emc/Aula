@@ -5,18 +5,21 @@ namespace Aula.Api.Features.ConfirmEnrollment;
 
 // Functional Core: pure static functions and immutable records. No EF, HTTP or serialization concerns.
 
+/// <summary>A requested course with the section the student picked for it.</summary>
+public sealed record ChosenSection(CourseCandidate Course, OfferedSection Section);
+
 /// <summary>A request that passed every rule. Only <see cref="EnrollmentRules"/> can build one.</summary>
 public sealed record ValidatedEnrollment
 {
     public StudentProfile Student { get; }
 
-    /// <summary>The courses to enroll in, ascending by id (the order seats are taken in).</summary>
-    public IReadOnlyList<CourseCandidate> Courses { get; }
+    /// <summary>The choices to enroll in, ascending by course id (the order seats are taken in).</summary>
+    public IReadOnlyList<ChosenSection> Choices { get; }
 
-    internal ValidatedEnrollment(StudentProfile student, IReadOnlyList<CourseCandidate> courses)
+    internal ValidatedEnrollment(StudentProfile student, IReadOnlyList<ChosenSection> choices)
     {
         Student = student;
-        Courses = courses;
+        Choices = choices;
     }
 }
 
@@ -39,7 +42,13 @@ public abstract record EnrollmentOutcome
 
     public sealed record NoCoursesRequested : EnrollmentOutcome;
 
+    public sealed record DuplicateCourse(IReadOnlyList<int> CourseIds) : EnrollmentOutcome;
+
     public sealed record CourseNotFound(IReadOnlyList<int> CourseIds) : EnrollmentOutcome;
+
+    /// <summary>The section doesn't exist, or belongs to another course.</summary>
+    public sealed record SectionNotFound(IReadOnlyList<SectionSelection> Selections)
+        : EnrollmentOutcome;
 
     public sealed record NotEligible(IReadOnlyList<int> CourseIds) : EnrollmentOutcome;
 
@@ -49,16 +58,18 @@ public abstract record EnrollmentOutcome
 
 public static class EnrollmentRules
 {
+    private sealed record Booked(int CourseId, IReadOnlyList<TimeSlot> Meetings);
+
     /// <summary>
-    /// Checks, in this order: the student exists, something was requested, every course exists, every
-    /// course is eligible (same rules as <see cref="EligibilityRules"/>), and no two courses overlap,
-    /// neither with each other nor with the student's currently enrolled courses. Duplicate ids count once.
-    /// Seat capacity is not decided here: it is only known atomically inside the transaction.
+    /// Checks, in this order: the student exists, something was selected, no course is selected twice, every
+    /// course exists, every section belongs to its course, every course is eligible (same rules as
+    /// <see cref="EligibilityRules"/>), and no chosen section overlaps another, nor a section the student is
+    /// already enrolled in. Seat capacity is not decided here: it is only known atomically inside the transaction.
     /// </summary>
     public static EnrollmentOutcome Validate(
         int studentId,
         StudentProfile? student,
-        IReadOnlyList<int> requestedCourseIds,
+        IReadOnlyList<SectionSelection> selections,
         IReadOnlyList<CourseCandidate> catalog
     )
     {
@@ -67,18 +78,43 @@ public static class EnrollmentRules
             return new EnrollmentOutcome.StudentNotFound(studentId);
         }
 
-        var requestedIds = requestedCourseIds.Distinct().Order().ToList();
-        if (requestedIds.Count == 0)
+        if (selections.Count == 0)
         {
             return new EnrollmentOutcome.NoCoursesRequested();
         }
 
+        var repeatedIds = selections
+            .GroupBy(selection => selection.CourseId)
+            .Where(group => group.Count() > 1)
+            .Select(group => group.Key)
+            .Order()
+            .ToList();
+        if (repeatedIds.Count > 0)
+        {
+            return new EnrollmentOutcome.DuplicateCourse(repeatedIds);
+        }
+
         var catalogById = catalog.ToDictionary(course => course.Id);
 
-        var unknownIds = requestedIds.Where(id => !catalogById.ContainsKey(id)).ToList();
+        var unknownIds = selections
+            .Select(selection => selection.CourseId)
+            .Where(id => !catalogById.ContainsKey(id))
+            .Order()
+            .ToList();
         if (unknownIds.Count > 0)
         {
             return new EnrollmentOutcome.CourseNotFound(unknownIds);
+        }
+
+        var unknownSections = selections
+            .Where(selection =>
+                catalogById[selection.CourseId]
+                    .Sections.All(section => section.Id != selection.SectionId)
+            )
+            .ToList();
+        if (unknownSections.Count > 0)
+        {
+            return new EnrollmentOutcome.SectionNotFound(unknownSections);
         }
 
         if (
@@ -90,25 +126,51 @@ public static class EnrollmentRules
         }
 
         var eligibleIds = eligible.Courses.Select(course => course.Course.Id).ToHashSet();
-        var ineligibleIds = requestedIds.Where(id => !eligibleIds.Contains(id)).ToList();
+        var ineligibleIds = selections
+            .Select(selection => selection.CourseId)
+            .Where(id => !eligibleIds.Contains(id))
+            .Order()
+            .ToList();
         if (ineligibleIds.Count > 0)
         {
             return new EnrollmentOutcome.NotEligible(ineligibleIds);
         }
 
-        var requested = requestedIds.Select(id => catalogById[id]).ToList();
-        var enrolled = catalog
-            .Where(course => student.EnrolledCourseIds.Contains(course.Id))
+        var choices = selections
+            .OrderBy(selection => selection.CourseId)
+            .Select(selection =>
+            {
+                var course = catalogById[selection.CourseId];
+                return new ChosenSection(
+                    course,
+                    course.Sections.Single(s => s.Id == selection.SectionId)
+                );
+            })
             .ToList();
 
-        // Each requested course against the ones after it, and against everything already enrolled.
-        var conflicts = requested
+        var chosen = choices
+            .Select(choice => new Booked(choice.Course.Id, choice.Section.Meetings))
+            .ToList();
+        var enrolled = student
+            .Enrolled.Select(e =>
+                catalogById
+                    .GetValueOrDefault(e.CourseId)
+                    ?.Sections.FirstOrDefault(s => s.Id == e.SectionId)
+                    is { } section
+                    ? new Booked(e.CourseId, section.Meetings)
+                    : null
+            )
+            .OfType<Booked>()
+            .ToList();
+
+        // Each chosen section against the ones after it, and against everything already enrolled.
+        var conflicts = chosen
             .SelectMany(
-                (course, index) =>
-                    requested
+                (booked, index) =>
+                    chosen
                         .Skip(index + 1)
                         .Concat(enrolled)
-                        .SelectMany(other => Overlaps(course, other))
+                        .SelectMany(other => Overlaps(booked, other))
             )
             .ToList();
         if (conflicts.Count > 0)
@@ -116,16 +178,19 @@ public static class EnrollmentRules
             return new EnrollmentOutcome.ScheduleConflict(conflicts);
         }
 
-        return new EnrollmentOutcome.Validated(new ValidatedEnrollment(student, requested));
+        return new EnrollmentOutcome.Validated(new ValidatedEnrollment(student, choices));
     }
 
-    private static IEnumerable<CourseOverlap> Overlaps(
-        CourseCandidate course,
-        CourseCandidate other
-    ) =>
-        from meeting in course.Meetings
+    private static IEnumerable<CourseOverlap> Overlaps(Booked booked, Booked other) =>
+        from meeting in booked.Meetings
         from otherMeeting in other.Meetings
         let shared = meeting.Intersection(otherMeeting)
         where shared is not null
-        select new CourseOverlap(course.Id, other.Id, shared.Day, shared.Start, shared.End);
+        select new CourseOverlap(
+            booked.CourseId,
+            other.CourseId,
+            shared.Day,
+            shared.Start,
+            shared.End
+        );
 }

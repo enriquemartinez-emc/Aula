@@ -77,9 +77,6 @@ namespace Aula.Api.Shared.Persistence.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("CourseId")
-                        .HasColumnType("integer");
-
                     b.Property<string>("Day")
                         .IsRequired()
                         .HasMaxLength(9)
@@ -88,12 +85,15 @@ namespace Aula.Api.Shared.Persistence.Migrations
                     b.Property<TimeOnly>("EndTime")
                         .HasColumnType("time without time zone");
 
+                    b.Property<int>("SectionId")
+                        .HasColumnType("integer");
+
                     b.Property<TimeOnly>("StartTime")
                         .HasColumnType("time without time zone");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CourseId");
+                    b.HasIndex("SectionId");
 
                     b.ToTable("CourseMeetings", t =>
                         {
@@ -127,6 +127,9 @@ namespace Aula.Api.Shared.Persistence.Migrations
                     b.Property<int>("CourseId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("SectionId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(10)
@@ -136,7 +139,30 @@ namespace Aula.Api.Shared.Persistence.Migrations
 
                     b.HasIndex("CourseId");
 
-                    b.ToTable("CourseRecords");
+                    b.HasIndex("SectionId");
+
+                    b.ToTable("CourseRecords", t =>
+                        {
+                            t.HasCheckConstraint("ck_course_records_enrolled_has_section", "\"Status\" <> 'Enrolled' OR \"SectionId\" IS NOT NULL");
+                        });
+                });
+
+            modelBuilder.Entity("Aula.Api.Shared.Persistence.CourseSection", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId");
+
+                    b.ToTable("CourseSections");
                 });
 
             modelBuilder.Entity("Aula.Api.Shared.Persistence.Student", b =>
@@ -165,9 +191,9 @@ namespace Aula.Api.Shared.Persistence.Migrations
 
             modelBuilder.Entity("Aula.Api.Shared.Persistence.CourseMeeting", b =>
                 {
-                    b.HasOne("Aula.Api.Shared.Persistence.Course", null)
+                    b.HasOne("Aula.Api.Shared.Persistence.CourseSection", null)
                         .WithMany("Meetings")
-                        .HasForeignKey("CourseId")
+                        .HasForeignKey("SectionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -199,6 +225,11 @@ namespace Aula.Api.Shared.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Aula.Api.Shared.Persistence.CourseSection", "Section")
+                        .WithMany()
+                        .HasForeignKey("SectionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Aula.Api.Shared.Persistence.Student", null)
                         .WithMany("Records")
                         .HasForeignKey("StudentId")
@@ -206,13 +237,29 @@ namespace Aula.Api.Shared.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Course");
+
+                    b.Navigation("Section");
+                });
+
+            modelBuilder.Entity("Aula.Api.Shared.Persistence.CourseSection", b =>
+                {
+                    b.HasOne("Aula.Api.Shared.Persistence.Course", null)
+                        .WithMany("Sections")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Aula.Api.Shared.Persistence.Course", b =>
                 {
-                    b.Navigation("Meetings");
-
                     b.Navigation("Prerequisites");
+
+                    b.Navigation("Sections");
+                });
+
+            modelBuilder.Entity("Aula.Api.Shared.Persistence.CourseSection", b =>
+                {
+                    b.Navigation("Meetings");
                 });
 
             modelBuilder.Entity("Aula.Api.Shared.Persistence.Student", b =>

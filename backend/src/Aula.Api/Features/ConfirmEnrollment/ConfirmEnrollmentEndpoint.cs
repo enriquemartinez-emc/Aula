@@ -43,7 +43,12 @@ public static class ConfirmEnrollmentEndpoint
         var records = await db
             .CourseRecords.AsNoTracking()
             .Where(record => record.StudentId == studentId)
-            .Select(record => new { record.CourseId, record.Status })
+            .Select(record => new
+            {
+                record.CourseId,
+                record.Status,
+                record.SectionId,
+            })
             .ToListAsync(ct);
 
         var courseRows = await db
@@ -61,12 +66,18 @@ public static class ConfirmEnrollmentEndpoint
                         prerequisite.Prerequisite.Code
                     ))
                     .ToList(),
-                Meetings = course
-                    .Meetings.Select(meeting => new
+                Sections = course
+                    .Sections.Select(section => new
                     {
-                        meeting.Day,
-                        meeting.StartTime,
-                        meeting.EndTime,
+                        section.Id,
+                        Meetings = section
+                            .Meetings.Select(meeting => new
+                            {
+                                meeting.Day,
+                                meeting.StartTime,
+                                meeting.EndTime,
+                            })
+                            .ToList(),
                     })
                     .ToList(),
             })
@@ -81,24 +92,29 @@ public static class ConfirmEnrollmentEndpoint
                 row.Semester,
                 row.Prerequisites,
                 [
-                    .. row.Meetings.Select(meeting =>
-                    {
-                        if (
-                            !TimeSlot.TryCreate(
-                                meeting.Day,
-                                meeting.StartTime,
-                                meeting.EndTime,
-                                out var slot
-                            )
-                        )
-                        {
-                            throw new InvalidOperationException(
-                                $"Course {row.Code} has an invalid persisted meeting."
-                            );
-                        }
+                    .. row.Sections.Select(section => new OfferedSection(
+                        section.Id,
+                        [
+                            .. section.Meetings.Select(meeting =>
+                            {
+                                if (
+                                    !TimeSlot.TryCreate(
+                                        meeting.Day,
+                                        meeting.StartTime,
+                                        meeting.EndTime,
+                                        out var slot
+                                    )
+                                )
+                                {
+                                    throw new InvalidOperationException(
+                                        $"Course {row.Code} has an invalid persisted meeting."
+                                    );
+                                }
 
-                        return slot;
-                    }),
+                                return slot;
+                            }),
+                        ]
+                    )),
                 ]
             ))
             .ToList();
@@ -114,17 +130,23 @@ public static class ConfirmEnrollmentEndpoint
                         .Where(record => record.Status == CourseRecordStatus.Passed)
                         .Select(record => new PassedCourse(record.CourseId)),
                 ],
-                records
-                    .Where(record => record.Status == CourseRecordStatus.Enrolled)
-                    .Select(record => record.CourseId)
-                    .ToHashSet()
+                [
+                    .. records
+                        .Where(record =>
+                            record is { Status: CourseRecordStatus.Enrolled, SectionId: not null }
+                        )
+                        .Select(record => new EnrolledSection(
+                            record.CourseId,
+                            record.SectionId!.Value
+                        )),
+                ]
             );
 
         // Validate
         var outcome = EnrollmentRules.Validate(
             studentId,
             studentProfile,
-            request.CourseIds,
+            request.Selections,
             catalog
         );
 
@@ -139,9 +161,19 @@ public static class ConfirmEnrollmentEndpoint
                 EnrollmentOutcome.NoCoursesRequested => TypedResults.UnprocessableEntity(
                     new RejectionResponse(nameof(EnrollmentOutcome.NoCoursesRequested))
                 ),
+                EnrollmentOutcome.DuplicateCourse duplicate => TypedResults.UnprocessableEntity(
+                    new RejectionResponse(nameof(EnrollmentOutcome.DuplicateCourse), duplicate)
+                ),
                 EnrollmentOutcome.CourseNotFound unknown => TypedResults.UnprocessableEntity(
                     new RejectionResponse(nameof(EnrollmentOutcome.CourseNotFound), unknown)
                 ),
+                EnrollmentOutcome.SectionNotFound unknownSection =>
+                    TypedResults.UnprocessableEntity(
+                        new RejectionResponse(
+                            nameof(EnrollmentOutcome.SectionNotFound),
+                            unknownSection
+                        )
+                    ),
                 EnrollmentOutcome.NotEligible ineligible => TypedResults.UnprocessableEntity(
                     new RejectionResponse(nameof(EnrollmentOutcome.NotEligible), ineligible)
                 ),
@@ -157,20 +189,20 @@ public static class ConfirmEnrollmentEndpoint
 
         // Seats are taken in ascending course id so concurrent batches lock rows in the same order.
         var fullCourseIds = new List<int>();
-        foreach (var course in validated.Enrollment.Courses)
+        foreach (var choice in validated.Enrollment.Choices)
         {
             var seatTaken = await db.Database.ExecuteSqlInterpolatedAsync(
                 $"""
                 UPDATE "Courses"
                 SET "EnrolledCount" = "EnrolledCount" + 1
-                WHERE "Id" = {course.Id} AND "EnrolledCount" < "MaxCapacity"
+                WHERE "Id" = {choice.Course.Id} AND "EnrolledCount" < "MaxCapacity"
                 """,
                 ct
             );
 
             if (seatTaken == 0)
             {
-                fullCourseIds.Add(course.Id);
+                fullCourseIds.Add(choice.Course.Id);
             }
         }
 
@@ -186,13 +218,14 @@ public static class ConfirmEnrollmentEndpoint
         var enrolled = nameof(CourseRecordStatus.Enrolled);
         var failed = nameof(CourseRecordStatus.Failed);
         var notRecordedIds = new List<int>();
-        foreach (var course in validated.Enrollment.Courses)
+        foreach (var choice in validated.Enrollment.Choices)
         {
             var recorded = await db.Database.ExecuteSqlInterpolatedAsync(
                 $"""
-                INSERT INTO "CourseRecords" ("StudentId", "CourseId", "Status")
-                VALUES ({studentId}, {course.Id}, {enrolled})
-                ON CONFLICT ("StudentId", "CourseId") DO UPDATE SET "Status" = {enrolled}
+                INSERT INTO "CourseRecords" ("StudentId", "CourseId", "Status", "SectionId")
+                VALUES ({studentId}, {choice.Course.Id}, {enrolled}, {choice.Section.Id})
+                ON CONFLICT ("StudentId", "CourseId")
+                DO UPDATE SET "Status" = {enrolled}, "SectionId" = {choice.Section.Id}
                 WHERE "CourseRecords"."Status" = {failed}
                 """,
                 ct
@@ -200,7 +233,7 @@ public static class ConfirmEnrollmentEndpoint
 
             if (recorded == 0)
             {
-                notRecordedIds.Add(course.Id);
+                notRecordedIds.Add(choice.Course.Id);
             }
         }
 
@@ -219,9 +252,10 @@ public static class ConfirmEnrollmentEndpoint
         // Respond
         return TypedResults.Ok(
             new ConfirmEnrollmentResponse([
-                .. validated.Enrollment.Courses.Select(course => new EnrolledCourseSummary(
-                    course.Id,
-                    course.Code
+                .. validated.Enrollment.Choices.Select(choice => new EnrolledCourseSummary(
+                    choice.Course.Id,
+                    choice.Course.Code,
+                    choice.Section.Id
                 )),
             ])
         );

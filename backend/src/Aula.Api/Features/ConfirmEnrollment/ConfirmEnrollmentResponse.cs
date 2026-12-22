@@ -2,7 +2,7 @@ namespace Aula.Api.Features.ConfirmEnrollment;
 
 public sealed record ConfirmEnrollmentResponse(IReadOnlyList<EnrolledCourseSummary> Enrolled);
 
-public sealed record EnrolledCourseSummary(int CourseId, string Code);
+public sealed record EnrolledCourseSummary(int CourseId, string Code, int SectionId);
 
 /// <summary>
 /// Rejection payload for a course with no free seat. Unlike the other rejections it is not decided by the

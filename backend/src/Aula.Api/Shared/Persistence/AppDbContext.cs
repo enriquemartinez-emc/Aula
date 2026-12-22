@@ -6,6 +6,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 {
     public DbSet<Student> Students => Set<Student>();
     public DbSet<Course> Courses => Set<Course>();
+    public DbSet<CourseSection> CourseSections => Set<CourseSection>();
     public DbSet<CourseMeeting> CourseMeetings => Set<CourseMeeting>();
     public DbSet<CoursePrerequisite> CoursePrerequisites => Set<CoursePrerequisite>();
     public DbSet<CourseRecord> CourseRecords => Set<CourseRecord>();
@@ -37,13 +38,22 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             });
         });
 
+        modelBuilder.Entity<CourseSection>(section =>
+        {
+            section
+                .HasOne<Course>()
+                .WithMany(c => c.Sections)
+                .HasForeignKey(s => s.CourseId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
         modelBuilder.Entity<CourseMeeting>(meeting =>
         {
             meeting.Property(m => m.Day).HasConversion<string>().HasMaxLength(9);
             meeting
-                .HasOne<Course>()
-                .WithMany(c => c.Meetings)
-                .HasForeignKey(m => m.CourseId)
+                .HasOne<CourseSection>()
+                .WithMany(s => s.Meetings)
+                .HasForeignKey(m => m.SectionId)
                 .OnDelete(DeleteBehavior.Cascade);
             meeting.ToTable(t =>
                 t.HasCheckConstraint("ck_course_meetings_time_range", "\"StartTime\" < \"EndTime\"")
@@ -85,6 +95,17 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
                 .WithMany()
                 .HasForeignKey(r => r.CourseId)
                 .OnDelete(DeleteBehavior.Restrict);
+            record
+                .HasOne(r => r.Section)
+                .WithMany()
+                .HasForeignKey(r => r.SectionId)
+                .OnDelete(DeleteBehavior.Restrict);
+            record.ToTable(t =>
+                t.HasCheckConstraint(
+                    "ck_course_records_enrolled_has_section",
+                    "\"Status\" <> 'Enrolled' OR \"SectionId\" IS NOT NULL"
+                )
+            );
         });
     }
 }

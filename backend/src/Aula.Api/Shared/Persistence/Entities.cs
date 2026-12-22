@@ -27,13 +27,21 @@ public sealed class Course
     /// <summary>Students enrolled, including ones the demo doesn't model. Only changed by the atomic seat update.</summary>
     public int EnrolledCount { get; set; }
     public List<CoursePrerequisite> Prerequisites { get; set; } = [];
+    public List<CourseSection> Sections { get; set; } = [];
+}
+
+/// <summary>One of the weekly timeslot options a course is offered in. Seats stay on the course.</summary>
+public sealed class CourseSection
+{
+    public int Id { get; set; }
+    public int CourseId { get; set; }
     public List<CourseMeeting> Meetings { get; set; } = [];
 }
 
 public sealed class CourseMeeting
 {
     public int Id { get; set; }
-    public int CourseId { get; set; }
+    public int SectionId { get; set; }
     public DayOfWeek Day { get; set; }
     public TimeOnly StartTime { get; set; }
     public TimeOnly EndTime { get; set; }
@@ -52,5 +60,9 @@ public sealed class CourseRecord
     public int StudentId { get; set; }
     public int CourseId { get; set; }
     public CourseRecordStatus Status { get; set; }
+
+    /// <summary>The section the student is in. Set while <c>Enrolled</c>, null otherwise.</summary>
+    public int? SectionId { get; set; }
+    public CourseSection? Section { get; set; }
     public Course Course { get; set; } = null!;
 }
