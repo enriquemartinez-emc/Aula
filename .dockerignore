@@ -1,0 +1,15 @@
+# Allow-list: only what the Dockerfile copies reaches the build, so local files can't leak into an image.
+*
+!global.json
+!Directory.Build.props
+!Directory.Packages.props
+!backend/src
+!frontend
+
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/*.log
+**/.env*
+**/appsettings.Development.json

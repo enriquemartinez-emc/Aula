@@ -1,0 +1,36 @@
+# Try the app with only Docker: `docker compose up --build`, then http://localhost:8080.
+# For trying it on your own machine, not for deploying it. Development uses Aspire (see README.md).
+name: aula
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: aula
+      # A local value: the database publishes no port and is only reachable by the app.
+      POSTGRES_PASSWORD: aula-local-only
+      POSTGRES_DB: aula
+    volumes:
+      # Postgres 18 keeps its data below this folder (older images used .../data).
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      # Over TCP: the temporary server used during first-time setup only listens on a socket.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U aula -d aula']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: .
+    ports:
+      # This machine only: the demo account's password is public.
+      - '127.0.0.1:8080:8080'
+    environment:
+      ConnectionStrings__aula: Host=db;Database=aula;Username=aula;Password=aula-local-only
+      Database__SeedDemoData: 'true'
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:

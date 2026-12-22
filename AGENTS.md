@@ -13,6 +13,7 @@ Work is driven by Jira-style ticket `.md` files that are agreed on before implem
 ## Commands
 
 - Run full stack (Postgres + API + Vite): `aspire run` (`aspire start` for detached).
+- Run the built app with only Docker: `docker compose up --build` (see `README.md`). A new service goes in both `AppHost.cs` and `compose.yaml`.
 - Backend tests: `dotnet test` (xUnit v3 on Microsoft.Testing.Platform, configured in `global.json`).
 - Format C# with CSharpier (local tool; `dotnet tool restore` once after cloning): `dotnet csharpier format .`. Don't use `dotnet format` for style.
 - EF migration (`dotnet-ef` is a local tool): `dotnet ef migrations add <Name> --project backend/src/Aula.Api`
