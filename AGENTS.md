@@ -32,7 +32,7 @@ aula/
 │   │   ├── Aula.ServiceDefaults/# OpenTelemetry, health checks, resilience
 │   │   └── Aula.Api/
 │   │       ├── Features/<Slice>/    # Self-contained use cases (canonical: ConfirmEnrollment/)
-│   │       ├── Shared/Domain/       # Shared pure primitives (e.g. TimeSlot)
+│   │       ├── Shared/Domain/       # Shared pure primitives (TimeSlot, EligibilityRules)
 │   │       ├── Shared/Http/         # RejectionResponse and other HTTP-edge primitives
 │   │       ├── Shared/Persistence/  # AppDbContext, EF entities, migrations, seed data
 │   │       └── Program.cs

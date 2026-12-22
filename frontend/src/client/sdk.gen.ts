@@ -4,8 +4,8 @@ import * as z from 'zod';
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetEligibleCoursesData, GetEligibleCoursesErrors, GetEligibleCoursesResponses } from './types.gen';
-import { zGetEligibleCoursesPath, zGetEligibleCoursesResponse2 } from './zod.gen';
+import type { ConfirmEnrollmentData, ConfirmEnrollmentErrors, ConfirmEnrollmentResponses, GetEligibleCoursesData, GetEligibleCoursesErrors, GetEligibleCoursesResponses } from './types.gen';
+import { zConfirmEnrollmentBody, zConfirmEnrollmentPath, zConfirmEnrollmentResponse2, zGetEligibleCoursesPath, zGetEligibleCoursesResponse2 } from './zod.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -33,4 +33,22 @@ export const getEligibleCourses = <ThrowOnError extends boolean = false>(options
     responseValidator: async (data) => await zGetEligibleCoursesResponse2.parseAsync(data),
     url: '/api/students/{studentId}/eligible-courses',
     ...options
+});
+
+/**
+ * Enroll the student in every requested course, or in none
+ */
+export const confirmEnrollment = <ThrowOnError extends boolean = false>(options: Options<ConfirmEnrollmentData, ThrowOnError>): RequestResult<ConfirmEnrollmentResponses, ConfirmEnrollmentErrors, ThrowOnError> => (options.client ?? client).post<ConfirmEnrollmentResponses, ConfirmEnrollmentErrors, ThrowOnError>({
+    requestValidator: async (data) => await z.object({
+        body: zConfirmEnrollmentBody,
+        path: zConfirmEnrollmentPath,
+        query: z.never().optional()
+    }).parseAsync(data),
+    responseValidator: async (data) => await zConfirmEnrollmentResponse2.parseAsync(data),
+    url: '/api/students/{studentId}/enrollments',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
 });

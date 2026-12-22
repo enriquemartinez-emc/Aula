@@ -3,6 +3,8 @@ import { zRejectionResponse } from '@/client/zod.gen';
 /** One catalog for every API rejection code. The API only sends codes and payloads. */
 const REJECTION_MESSAGES: Record<string, string> = {
   StudentNotFound: "We couldn't find your student record.",
+  NoCoursesRequested: 'Add at least one course to your timetable first.',
+  CourseNotFound: 'Some of those courses no longer exist.',
 };
 
 const FALLBACK_MESSAGE = 'Something went wrong. Please try again.';

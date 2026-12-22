@@ -41,4 +41,12 @@ describe('useTimetableStore', () => {
 
     expect(store().courseIds).toEqual([3]);
   });
+
+  it('clears the draft', () => {
+    store().add(3);
+    store().add(1);
+    store().clear();
+
+    expect(store().courseIds).toEqual([]);
+  });
 });

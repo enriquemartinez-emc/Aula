@@ -20,6 +20,15 @@ describe('describeError', () => {
     ).toBe("We couldn't find your student record.");
   });
 
+  it('has copy for the enrollment rejections that carry no details', () => {
+    expect(describeError({ code: 'NoCoursesRequested' })).toBe(
+      'Add at least one course to your timetable first.',
+    );
+    expect(describeError({ code: 'CourseNotFound' })).toBe(
+      'Some of those courses no longer exist.',
+    );
+  });
+
   it('falls back for an unknown rejection code', () => {
     expect(describeError({ code: 'SomethingNew' })).toBe(
       'Something went wrong. Please try again.',

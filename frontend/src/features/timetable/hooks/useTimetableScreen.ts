@@ -4,6 +4,10 @@ import type { EligibleCoursesState } from '@/hooks/useEligibleCourses';
 import type { SemesterGroup } from '@/lib/groupBySemester';
 import { hourRange, layoutWeek, type CalendarView } from '../lib/calendar';
 import { evaluateAdd } from '../lib/conflicts';
+import {
+  useConfirmEnrollment,
+  type ConfirmationState,
+} from './useConfirmEnrollment';
 import { useTimetable, type AddRejection } from './useTimetable';
 import { useTimetableDnd, type TimetableDnd } from './useTimetableDnd';
 
@@ -17,6 +21,11 @@ export type TimetableState =
       calendar: CalendarView;
       rejection: AddRejection | null;
       dismissRejection: () => void;
+      placedCount: number;
+      confirmation: ConfirmationState;
+      canConfirm: boolean;
+      confirm: () => void;
+      dismissConfirmation: () => void;
       add: (courseId: number) => void;
       remove: (courseId: number) => void;
       /** The course being dragged, for the drag overlay. */
@@ -37,7 +46,21 @@ export function useTimetableScreen(): {
   const courses = eligible.status === 'ready' ? eligible.courses : NO_COURSES;
 
   const timetable = useTimetable(courses);
-  const dnd = useTimetableDnd(timetable.add);
+  const enrollment = useConfirmEnrollment(
+    courses,
+    timetable.placed.map((course) => course.id),
+  );
+
+  // Changing the draft makes the last confirmation result stale.
+  const add = (courseId: number) => {
+    enrollment.reset();
+    timetable.add(courseId);
+  };
+  const remove = (courseId: number) => {
+    enrollment.reset();
+    timetable.remove(courseId);
+  };
+  const dnd = useTimetableDnd(add);
 
   if (eligible.status !== 'ready') {
     return { studentLabel, state: eligible };
@@ -62,8 +85,14 @@ export function useTimetableScreen(): {
       calendar: layoutWeek(timetable.placed, preview, hourRange(courses)),
       rejection: timetable.rejection,
       dismissRejection: timetable.dismissRejection,
-      add: timetable.add,
-      remove: timetable.remove,
+      placedCount: timetable.placed.length,
+      confirmation: enrollment.state,
+      canConfirm:
+        timetable.placed.length > 0 && enrollment.state.status !== 'submitting',
+      confirm: enrollment.confirm,
+      dismissConfirmation: enrollment.reset,
+      add,
+      remove,
       dragged,
       dnd: dnd.contextProps,
     },

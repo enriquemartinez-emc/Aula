@@ -3,7 +3,7 @@
 |  |  |
 | --- | --- |
 | **Type** | Story |
-| **Status** | AGREED |
+| **Status** | IMPLEMENTED |
 | **Size** | L (about two days: backend slice, migration, frontend) |
 | **Slice** | `ConfirmEnrollment` (backend), plus a "Confirm enrollment" step in the `timetable` feature |
 | **Depends on** | AULA-1 (eligibility), AULA-2 (the draft timetable) |

@@ -2,6 +2,10 @@
 
 import * as z from 'zod';
 
+export const zConfirmEnrollmentRequest = z.object({
+    courseIds: z.array(z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }))
+});
+
 export const zDayOfWeek = z.enum([
     'Sunday',
     'Monday',
@@ -11,6 +15,15 @@ export const zDayOfWeek = z.enum([
     'Friday',
     'Saturday'
 ]);
+
+export const zEnrolledCourseSummary = z.object({
+    courseId: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+    code: z.string()
+});
+
+export const zConfirmEnrollmentResponse = z.object({
+    enrolled: z.array(zEnrolledCourseSummary)
+});
 
 export const zMeetingSummary = z.object({
     day: zDayOfWeek,
@@ -52,3 +65,14 @@ export const zGetEligibleCoursesPath = z.object({
  * OK
  */
 export const zGetEligibleCoursesResponse2 = zGetEligibleCoursesResponse;
+
+export const zConfirmEnrollmentBody = zConfirmEnrollmentRequest;
+
+export const zConfirmEnrollmentPath = z.object({
+    studentId: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
+ * OK
+ */
+export const zConfirmEnrollmentResponse2 = zConfirmEnrollmentResponse;

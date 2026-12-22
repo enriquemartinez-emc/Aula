@@ -4,6 +4,14 @@ export type ClientOptions = {
     baseUrl: 'http://localhost:5574/' | (string & {});
 };
 
+export type ConfirmEnrollmentRequest = {
+    courseIds: Array<number>;
+};
+
+export type ConfirmEnrollmentResponse = {
+    enrolled: Array<EnrolledCourseSummary>;
+};
+
 export type DayOfWeek = 'Sunday' | 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday';
 
 export type EligibleCourseSummary = {
@@ -14,6 +22,11 @@ export type EligibleCourseSummary = {
     semester: number;
     prerequisites: Array<string>;
     meetings: Array<MeetingSummary>;
+};
+
+export type EnrolledCourseSummary = {
+    courseId: number;
+    code: string;
 };
 
 export type GetEligibleCoursesResponse = {
@@ -64,3 +77,38 @@ export type GetEligibleCoursesResponses = {
 };
 
 export type GetEligibleCoursesResponse2 = GetEligibleCoursesResponses[keyof GetEligibleCoursesResponses];
+
+export type ConfirmEnrollmentData = {
+    body: ConfirmEnrollmentRequest;
+    path: {
+        studentId: number;
+    };
+    query?: never;
+    url: '/api/students/{studentId}/enrollments';
+};
+
+export type ConfirmEnrollmentErrors = {
+    /**
+     * Not Found
+     */
+    404: RejectionResponse;
+    /**
+     * Conflict
+     */
+    409: RejectionResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: RejectionResponse;
+};
+
+export type ConfirmEnrollmentError = ConfirmEnrollmentErrors[keyof ConfirmEnrollmentErrors];
+
+export type ConfirmEnrollmentResponses = {
+    /**
+     * OK
+     */
+    200: ConfirmEnrollmentResponse;
+};
+
+export type ConfirmEnrollmentResponse2 = ConfirmEnrollmentResponses[keyof ConfirmEnrollmentResponses];
