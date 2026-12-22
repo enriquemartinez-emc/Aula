@@ -6,15 +6,13 @@ import { SectionChip } from './SectionChip';
 
 type CourseRowProps = {
   row: CourseRowModel;
-  onToggleSection: (courseId: number, sectionId: number) => void;
   onPreviewSection: (courseId: number, sectionId: number) => void;
   onClearPreview: () => void;
 };
 
-/** A compact course: title line (drag handle) and its two sections to choose between. */
+/** A compact course: title line (drag handle) and its sections. Drop the course on the calendar to enroll. */
 export function CourseRow({
   row,
-  onToggleSection,
   onPreviewSection,
   onClearPreview,
 }: CourseRowProps) {
@@ -61,7 +59,6 @@ export function CourseRow({
           <SectionChip
             key={section.id}
             section={section}
-            onToggle={() => onToggleSection(course.id, section.id)}
             onPreview={() => onPreviewSection(course.id, section.id)}
             onClearPreview={onClearPreview}
           />

@@ -1,19 +1,13 @@
 import { formatHour } from '@/lib/time';
 import type { CalendarView } from '../lib/calendar';
-import {
-  BlockedGhostBlock,
-  EnrolledBlock,
-  GhostBlock,
-  PlacedBlock,
-} from './CalendarBlock';
+import { BlockedGhostBlock, EnrolledBlock, GhostBlock } from './CalendarBlock';
 
 type WeekCalendarProps = {
   calendar: CalendarView;
-  onRemove: (courseId: number) => void;
 };
 
 /** The week, Monday to Friday, filling the pane's height. Hours with no meetings in any section are left out. */
-export function WeekCalendar({ calendar, onRemove }: WeekCalendarProps) {
+export function WeekCalendar({ calendar }: WeekCalendarProps) {
   const { hours, days } = calendar;
 
   return (
@@ -49,14 +43,6 @@ export function WeekCalendar({ calendar, onRemove }: WeekCalendarProps) {
             ))}
             {blocks.map((block) => {
               switch (block.kind) {
-                case 'placed':
-                  return (
-                    <PlacedBlock
-                      key={block.key}
-                      block={block}
-                      onRemove={onRemove}
-                    />
-                  );
                 case 'enrolled':
                   return <EnrolledBlock key={block.key} block={block} />;
                 case 'ghost':

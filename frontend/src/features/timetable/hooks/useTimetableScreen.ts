@@ -1,24 +1,17 @@
-import { useEligibleCourses } from '@/hooks/useEligibleCourses';
 import type { EligibleCourseSummary, EnrolledSectionSummary } from '@/client';
+import { useEligibleCourses } from '@/hooks/useEligibleCourses';
+import { sectionAvailability } from '../lib/availability';
 import {
   hourRange,
   layoutWeek,
   type BlockSource,
   type CalendarView,
 } from '../lib/calendar';
+import type { Booked } from '../lib/conflicts';
 import { buildCourseRows, type CourseRowGroup } from '../lib/courseRows';
-import { sectionAvailability } from '../lib/availability';
-import {
-  placedToBooked,
-  sectionLabel,
-  type PlacedSelection,
-} from '../lib/selection';
-import {
-  useConfirmEnrollment,
-  type EnrollmentNotifier,
-} from './useConfirmEnrollment';
+import { enrolledToBooked, sectionLabel } from '../lib/sections';
+import { useEnrollment, type EnrollmentNotifier } from './useEnrollment';
 import { useSectionPreview } from './useSectionPreview';
-import { useTimetable } from './useTimetable';
 import { useTimetableDnd, type TimetableDnd } from './useTimetableDnd';
 
 const NO_COURSES: EligibleCourseSummary[] = [];
@@ -34,19 +27,9 @@ export type TimetableScreenState =
       /** The course being dragged, for the drag overlay. */
       dragged: EligibleCourseSummary | undefined;
       dnd: TimetableDnd['contextProps'];
-      summary: {
-        courseCount: number;
-        credits: number;
-        canConfirm: boolean;
-        isSubmitting: boolean;
-      };
       actions: {
-        /** Picks the section, or removes it when it is already the pick. */
-        toggleSection: (courseId: number, sectionId: number) => void;
-        remove: (courseId: number) => void;
         previewSection: (courseId: number, sectionId: number) => void;
         clearPreview: () => void;
-        confirm: () => void;
       };
     };
 
@@ -67,11 +50,10 @@ export function useTimetableScreen(
   const courses = ready ? state.courses : NO_COURSES;
   const enrolled = ready ? state.enrolled : NO_ENROLLED;
 
-  const timetable = useTimetable(courses, enrolled);
-  const { placed, enrolledBooked } = timetable;
+  const enrolledBooked = enrolled.map(enrolledToBooked);
+  const { enroll } = useEnrollment(courses, enrolledBooked, notifier);
+  const dnd = useTimetableDnd(enroll);
   const preview = useSectionPreview();
-  const confirmation = useConfirmEnrollment(placed, notifier);
-  const dnd = useTimetableDnd(timetable.select);
 
   if (state.status !== 'ready') return { studentLabel, state };
 
@@ -81,7 +63,6 @@ export function useTimetableScreen(
   const ghosts = ghostSources(
     draggedCourse ?? courses.find((c) => c.id === hovered?.courseId),
     draggedCourse ? null : (hovered?.sectionId ?? null),
-    placed,
     enrolledBooked,
   );
 
@@ -92,17 +73,7 @@ export function useTimetableScreen(
       sectionId: e.sectionId,
       code: e.code,
       name: e.name,
-      label: '',
       meetings: e.meetings,
-    })),
-    ...placed.map(({ course, section, sectionIndex }) => ({
-      kind: 'placed' as const,
-      courseId: course.id,
-      sectionId: section.id,
-      code: course.code,
-      name: course.name,
-      label: sectionLabel(sectionIndex),
-      meetings: section.meetings,
     })),
     ...ghosts,
   ];
@@ -117,57 +88,33 @@ export function useTimetableScreen(
     studentLabel,
     state: {
       status: 'ready',
-      groups: buildCourseRows(state.groups, placed, enrolledBooked),
+      groups: buildCourseRows(state.groups, enrolledBooked),
       calendar: layoutWeek(sources, range),
       dragged: draggedCourse,
       dnd: dnd.contextProps,
-      summary: {
-        courseCount: placed.length,
-        credits: timetable.credits,
-        canConfirm: placed.length > 0 && !confirmation.isSubmitting,
-        isSubmitting: confirmation.isSubmitting,
-      },
       actions: {
-        toggleSection: (courseId, sectionId) => {
-          const isPicked = placed.some(
-            (p) => p.course.id === courseId && p.section.id === sectionId,
-          );
-          if (isPicked) timetable.remove(courseId);
-          else timetable.select(courseId, sectionId);
-        },
-        remove: timetable.remove,
         previewSection: preview.preview,
         clearPreview: preview.clear,
-        confirm: confirmation.confirm,
       },
     },
   };
 }
 
 /**
- * The sections of one course that could be picked, drawn faintly on the calendar: all of them
- * while the course is dragged, just the hovered one on hover. Ones that can't be picked are blocked.
+ * The sections of one course the student could enroll in, drawn faintly on the calendar: all of them
+ * while the course is dragged, just the hovered one on hover. Ones that can't be enrolled in are blocked.
  */
 function ghostSources(
   course: EligibleCourseSummary | undefined,
   onlySectionId: number | null,
-  placed: readonly PlacedSelection[],
-  enrolled: Parameters<typeof sectionAvailability>[2]['enrolled'],
+  enrolled: readonly Booked[],
 ): BlockSource[] {
   if (!course) return [];
 
-  const selectedSectionId =
-    placed.find((p) => p.course.id === course.id)?.section.id ?? null;
-
   return course.sections.flatMap((section, index) => {
-    if (section.id === selectedSectionId) return [];
     if (onlySectionId !== null && section.id !== onlySectionId) return [];
 
-    const availability = sectionAvailability(course, section, {
-      selectedSectionId,
-      placed: placed.map(placedToBooked),
-      enrolled,
-    });
+    const availability = sectionAvailability(course, section, enrolled);
     return [
       {
         kind: availability.kind === 'available' ? 'ghost' : 'ghost-blocked',

@@ -5,14 +5,12 @@ import type { SectionAvailability } from './availability';
 export function availabilityReason(availability: SectionAvailability): string {
   switch (availability.kind) {
     case 'available':
-      return 'Pick this section';
-    case 'selected':
-      return 'Picked. Click to remove it';
+      return 'Drag the course onto this section to enroll';
     case 'full':
       return 'No seats left';
     case 'conflict': {
-      const { conflict, withEnrolled } = availability;
-      return `Overlaps ${conflict.with.code}${withEnrolled ? ' (already enrolled)' : ''} on ${conflict.day} ${formatTime(conflict.start)}–${formatTime(conflict.end)}`;
+      const { conflict } = availability;
+      return `Overlaps ${conflict.with.code} (already enrolled) on ${conflict.day} ${formatTime(conflict.start)}–${formatTime(conflict.end)}`;
     }
   }
 }

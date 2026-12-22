@@ -9,7 +9,7 @@ type TimetableBuilderProps = {
   timetable: ReadyTimetable;
 };
 
-/** Course list on the left, week on the right. Dragging a course onto one of its sections picks it. */
+/** Course list on the left, week on the right. Dropping a course on one of its sections enrolls the student in it. */
 export function TimetableBuilder({
   studentLabel,
   timetable,
@@ -18,10 +18,7 @@ export function TimetableBuilder({
     <DndContext {...timetable.dnd}>
       <div className="grid min-h-0 flex-1 lg:grid-cols-[24rem_minmax(0,1fr)] lg:overflow-hidden">
         <CoursePane studentLabel={studentLabel} timetable={timetable} />
-        <WeekCalendar
-          calendar={timetable.calendar}
-          onRemove={timetable.actions.remove}
-        />
+        <WeekCalendar calendar={timetable.calendar} />
       </div>
       <DragOverlay dropAnimation={null}>
         {timetable.dragged && <DragGhost course={timetable.dragged} />}

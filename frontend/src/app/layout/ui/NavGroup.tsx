@@ -1,4 +1,4 @@
-import { MinusIcon, PlusIcon } from 'lucide-react';
+import { ChevronRightIcon } from 'lucide-react';
 import { Link } from 'react-router';
 import {
   Collapsible,
@@ -31,9 +31,9 @@ export function NavGroup({ group }: { group: ResolvedNavGroup }) {
       >
         <SidebarMenuItem>
           <SidebarMenuButton render={<CollapsibleTrigger />}>
-            {group.title}
-            <PlusIcon className="ml-auto group-aria-expanded/menu-button:hidden" />
-            <MinusIcon className="ml-auto hidden group-aria-expanded/menu-button:block" />
+            <group.icon />
+            <span>{group.title}</span>
+            <ChevronRightIcon className="ml-auto transition-transform duration-200 group-aria-expanded/menu-button:rotate-90" />
           </SidebarMenuButton>
           <CollapsibleContent>
             <SidebarMenuSub>

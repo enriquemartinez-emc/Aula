@@ -68,7 +68,7 @@ describe('blockPosition', () => {
 describe('layoutWeek', () => {
   const range = { startHour: 8, endHour: 12 };
   const source = (overrides: Partial<BlockSource> = {}): BlockSource => ({
-    kind: 'placed',
+    kind: 'enrolled',
     courseId: 1,
     sectionId: 11,
     code: 'A',
@@ -100,7 +100,7 @@ describe('layoutWeek', () => {
 
     expect(days.map((d) => d.blocks.length)).toEqual([1, 0, 1, 0, 0]);
     expect(days[0]?.blocks[0]).toMatchObject({
-      kind: 'placed',
+      kind: 'enrolled',
       code: 'A',
       label: 'A',
       topPercent: 0,
@@ -112,7 +112,6 @@ describe('layoutWeek', () => {
     const { days } = layoutWeek(
       [
         source(),
-        source({ kind: 'enrolled', courseId: 2, sectionId: 21 }),
         source({ kind: 'ghost', courseId: 3, sectionId: 31 }),
         source({ kind: 'ghost-blocked', courseId: 4, sectionId: 41 }),
       ],
@@ -120,7 +119,6 @@ describe('layoutWeek', () => {
     );
 
     expect(days[0]?.blocks.map((b) => b.kind)).toEqual([
-      'placed',
       'enrolled',
       'ghost',
       'ghost-blocked',

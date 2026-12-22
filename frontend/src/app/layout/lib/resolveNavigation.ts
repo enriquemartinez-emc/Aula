@@ -2,11 +2,16 @@ import type { LucideIcon } from 'lucide-react';
 import { matchPath } from 'react-router';
 
 export type NavItem = { title: string; to: string; icon: LucideIcon };
-export type NavGroup = { title: string; items: readonly NavItem[] };
+export type NavGroup = {
+  title: string;
+  icon: LucideIcon;
+  items: readonly NavItem[];
+};
 
 export type ResolvedNavItem = NavItem & { isActive: boolean };
 export type ResolvedNavGroup = {
   title: string;
+  icon: LucideIcon;
   isActive: boolean;
   items: ResolvedNavItem[];
 };
@@ -35,6 +40,7 @@ export function resolveNavigation(
     });
     return {
       title: group.title,
+      icon: group.icon,
       isActive: items.some((i) => i.isActive),
       items,
     };

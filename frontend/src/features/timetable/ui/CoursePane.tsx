@@ -1,6 +1,4 @@
-import { LoaderCircleIcon } from 'lucide-react';
 import { NoEligibleCourses } from '@/components/NoEligibleCourses';
-import { Button } from '@/components/ui/button';
 import type { ReadyTimetable } from '../hooks/useTimetableScreen';
 import { CourseRow } from './CourseRow';
 
@@ -9,9 +7,9 @@ type CoursePaneProps = {
   timetable: ReadyTimetable;
 };
 
-/** The left pane: eligible courses by semester, and the pinned summary with the Confirm button. */
+/** The left pane: eligible courses by semester. */
 export function CoursePane({ studentLabel, timetable }: CoursePaneProps) {
-  const { groups, summary, actions } = timetable;
+  const { groups, actions } = timetable;
 
   return (
     <section
@@ -40,7 +38,6 @@ export function CoursePane({ studentLabel, timetable }: CoursePaneProps) {
                   <CourseRow
                     key={row.course.id}
                     row={row}
-                    onToggleSection={actions.toggleSection}
                     onPreviewSection={actions.previewSection}
                     onClearPreview={actions.clearPreview}
                   />
@@ -50,25 +47,6 @@ export function CoursePane({ studentLabel, timetable }: CoursePaneProps) {
           ))
         )}
       </div>
-
-      <footer className="flex shrink-0 items-center justify-between gap-3 border-t p-3">
-        <p className="text-sm" aria-live="polite">
-          <span className="font-medium">
-            {summary.courseCount}{' '}
-            {summary.courseCount === 1 ? 'course' : 'courses'}
-          </span>
-          <span className="text-muted-foreground">
-            {' '}
-            · {summary.credits} credits
-          </span>
-        </p>
-        <Button disabled={!summary.canConfirm} onClick={actions.confirm}>
-          {summary.isSubmitting && (
-            <LoaderCircleIcon aria-hidden className="animate-spin" />
-          )}
-          {summary.isSubmitting ? 'Confirming…' : 'Confirm enrollment'}
-        </Button>
-      </footer>
     </section>
   );
 }

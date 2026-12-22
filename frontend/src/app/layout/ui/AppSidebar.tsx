@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarHeader,
   SidebarMenu,
@@ -13,6 +14,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useNavigation } from '../hooks/useNavigation';
 import { NavGroup } from './NavGroup';
+import { NavUser } from './NavUser';
 
 export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
   const { groups } = useNavigation();
@@ -43,6 +45,9 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>
+      <SidebarFooter>
+        <NavUser />
+      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   );

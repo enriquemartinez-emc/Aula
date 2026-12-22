@@ -1,4 +1,3 @@
-import { XIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { CalendarBlock as CalendarBlockModel } from '../lib/calendar';
 import { courseColor } from '../lib/courseColors';
@@ -11,52 +10,20 @@ function position({ topPercent, heightPercent }: CalendarBlockModel) {
   return { top: `${topPercent}%`, height: `${heightPercent}%` };
 }
 
-/** A section in the timetable: coloured, with a remove button. */
-export function PlacedBlock({
-  block,
-  onRemove,
-}: {
-  block: CalendarBlockModel;
-  onRemove: (courseId: number) => void;
-}) {
+/** A course the student is enrolled in. Read-only: changing it is a later ticket. */
+export function EnrolledBlock({ block }: { block: CalendarBlockModel }) {
   return (
     <div
       className={cn(BASE, 'z-10', courseColor(block.courseId).block)}
       style={position(block)}
     >
-      <button
-        type="button"
-        aria-label={`Remove ${block.code}`}
-        className="absolute top-0.5 right-0.5 rounded-sm p-0.5 text-muted-foreground hover:bg-background/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-        onClick={() => onRemove(block.courseId)}
-      >
-        <XIcon aria-hidden className="size-3" />
-      </button>
-      <p className="pr-4 font-semibold">
-        {block.code} · {block.label}
-      </p>
+      <p className="font-semibold">{block.code}</p>
       <p className="truncate text-muted-foreground">{block.name}</p>
     </div>
   );
 }
 
-/** A course the student is already enrolled in: greyed and read-only. */
-export function EnrolledBlock({ block }: { block: CalendarBlockModel }) {
-  return (
-    <div
-      className={cn(
-        BASE,
-        'z-0 border-muted-foreground/40 bg-muted text-muted-foreground',
-      )}
-      style={position(block)}
-    >
-      <p className="font-semibold">{block.code}</p>
-      <p className="truncate">Enrolled</p>
-    </div>
-  );
-}
-
-/** A section that could be picked: a faint outline, and a drop target for its course. */
+/** A section the student could enroll in: a faint outline, and a drop target for its course. */
 export function GhostBlock({ block }: { block: CalendarBlockModel }) {
   const { dropRef, isOver } = useSectionDrop(
     block.key,
@@ -82,7 +49,7 @@ export function GhostBlock({ block }: { block: CalendarBlockModel }) {
   );
 }
 
-/** A section that can't be picked (overlap or full): shown so the student sees why, never a drop target. */
+/** A section the student can't enroll in (overlap or full): shown so the student sees why, never a drop target. */
 export function BlockedGhostBlock({ block }: { block: CalendarBlockModel }) {
   const { dropRef } = useSectionDrop(
     block.key,
@@ -102,7 +69,7 @@ export function BlockedGhostBlock({ block }: { block: CalendarBlockModel }) {
       <p className="font-semibold">
         {block.code} · {block.label}
       </p>
-      <p>Can't pick</p>
+      <p>Can't enroll</p>
     </div>
   );
 }

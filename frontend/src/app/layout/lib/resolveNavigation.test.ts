@@ -7,12 +7,17 @@ const icon = CalendarDaysIcon;
 const groups: NavGroup[] = [
   {
     title: 'Enrollment',
+    icon,
     items: [
       { title: 'Eligible courses', to: '/courses', icon },
       { title: 'Timetable', to: '/timetable', icon },
     ],
   },
-  { title: 'Account', items: [{ title: 'Profile', to: '/profile', icon }] },
+  {
+    title: 'Account',
+    icon,
+    items: [{ title: 'Profile', to: '/profile', icon }],
+  },
 ];
 
 describe('resolveNavigation', () => {
