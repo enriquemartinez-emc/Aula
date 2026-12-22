@@ -1,5 +1,7 @@
 # Aula
 
+[![CI](https://github.com/enriquemartinez-emc/Aula/actions/workflows/ci.yml/badge.svg)](https://github.com/enriquemartinez-emc/Aula/actions/workflows/ci.yml)
+
 University course enrollment and weekly timetable builder. A student sees only the courses their academic
 history unlocks, drags one onto a section on the calendar to enroll, and can move or drop it. Seats are
 limited and taken atomically.
@@ -51,7 +53,8 @@ addresses. Its database is recreated and seeded on each run, with the same demo 
 
 | Task | Command |
 | --- | --- |
-| Backend tests | `dotnet test` |
+| Backend unit tests | `dotnet test --project backend/tests/Aula.UnitTests` |
+| Integration tests (needs Docker) | `dotnet test --project backend/tests/Aula.IntegrationTests` |
 | Frontend tests | `npm --prefix frontend test` |
 | Typecheck and lint | `npm --prefix frontend run typecheck` and `run lint` |
 | Format | `dotnet csharpier format .` and `npm --prefix frontend run format` |
