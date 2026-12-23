@@ -6,7 +6,7 @@ import { useDragSource } from '../hooks/useDragSource';
 import { useSectionDrop } from '../hooks/useSectionDrop';
 
 const BASE =
-  'absolute inset-x-0.5 overflow-hidden rounded-md border-l-4 px-1.5 py-1 text-xs leading-tight';
+  'absolute inset-x-0.5 overflow-hidden rounded-md border px-1.5 py-1 text-xs leading-tight';
 
 function position({ topPercent, heightPercent }: CalendarBlockModel) {
   return { top: `${topPercent}%`, height: `${heightPercent}%` };
@@ -69,7 +69,7 @@ export function GhostBlock({ block }: { block: CalendarBlockModel }) {
       ref={dropRef}
       className={cn(
         BASE,
-        'pointer-events-none z-20 border border-l-4 border-dashed',
+        'pointer-events-none z-20 border-dashed',
         courseColor(block.courseId).ghost,
         isOver && 'ring-2 ring-ring',
       )}
@@ -95,7 +95,7 @@ export function BlockedGhostBlock({ block }: { block: CalendarBlockModel }) {
       ref={dropRef}
       className={cn(
         BASE,
-        'pointer-events-none z-20 border border-l-4 border-dashed border-destructive/70 bg-destructive/10 text-destructive',
+        'pointer-events-none z-20 border-dashed border-destructive/70 bg-destructive/10 text-destructive',
       )}
       style={position(block)}
     >

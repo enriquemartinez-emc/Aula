@@ -22,6 +22,10 @@ public sealed class AulaApp : IAsyncLifetime
 {
     private DistributedApplication _app = null!;
     private DbContextOptions<AppDbContext> _database = null!;
+    private DirectoryInfo _webRoot = null!;
+
+    /// <summary>What the stand-in for the built frontend's index.html says.</summary>
+    public const string FrontendMarker = "Aula frontend";
 
     public async ValueTask InitializeAsync()
     {
@@ -41,7 +45,18 @@ public sealed class AulaApp : IAsyncLifetime
 
         // Every test signs in from the same address, which the default limit would block.
         var api = (IResourceWithEnvironment)builder.Resources.Single(r => r.Name == "api");
-        builder.CreateResourceBuilder(api).WithEnvironment("Auth__LoginAttemptsPerMinute", "1000");
+        // A stand-in for the built frontend, so the API serves pages as a published app does.
+        _webRoot = Directory.CreateTempSubdirectory("aula-webroot-");
+        await File.WriteAllTextAsync(
+            Path.Combine(_webRoot.FullName, "index.html"),
+            FrontendMarker,
+            ct
+        );
+
+        builder
+            .CreateResourceBuilder(api)
+            .WithEnvironment("Auth__LoginAttemptsPerMinute", "1000")
+            .WithEnvironment("ASPNETCORE_WEBROOT", _webRoot.FullName);
 
         _app = await builder.BuildAsync(ct);
         await _app.StartAsync(ct);
@@ -51,7 +66,11 @@ public sealed class AulaApp : IAsyncLifetime
         _database = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(connectionString).Options;
     }
 
-    public ValueTask DisposeAsync() => _app.DisposeAsync();
+    public async ValueTask DisposeAsync()
+    {
+        await _app.DisposeAsync();
+        _webRoot.Delete(recursive: true);
+    }
 
     /// <summary>A client with no session. Each one keeps its own cookies.</summary>
     public HttpClient CreateClient() => new() { BaseAddress = _app.GetEndpoint("api", "http") };
@@ -130,7 +149,8 @@ public sealed class AulaApp : IAsyncLifetime
         int capacity = 30,
         DayOfWeek day = DayOfWeek.Monday,
         int semester = 1,
-        TestCourse? requires = null
+        TestCourse? requires = null,
+        DayOfWeek? secondDay = null
     )
     {
         var course = new Course
@@ -140,22 +160,12 @@ public sealed class AulaApp : IAsyncLifetime
             Credits = 3,
             Semester = semester,
             MaxCapacity = capacity,
-            Sections =
-            [
-                new CourseSection
-                {
-                    Meetings =
-                    [
-                        new CourseMeeting
-                        {
-                            Day = day,
-                            StartTime = new TimeOnly(8, 0),
-                            EndTime = new TimeOnly(10, 0),
-                        },
-                    ],
-                },
-            ],
+            Sections = [SectionOn(day)],
         };
+        if (secondDay is { } other)
+        {
+            course.Sections.Add(SectionOn(other));
+        }
 
         await using var db = new AppDbContext(_database);
         db.Courses.Add(course);
@@ -166,8 +176,26 @@ public sealed class AulaApp : IAsyncLifetime
 
         await db.SaveChangesAsync(TestContext.Current.CancellationToken);
 
-        return new TestCourse(course.Id, course.Sections[0].Id);
+        return new TestCourse(
+            course.Id,
+            course.Sections[0].Id,
+            secondDay is null ? null : course.Sections[1].Id
+        );
     }
+
+    private static CourseSection SectionOn(DayOfWeek day) =>
+        new()
+        {
+            Meetings =
+            [
+                new CourseMeeting
+                {
+                    Day = day,
+                    StartTime = new TimeOnly(8, 0),
+                    EndTime = new TimeOnly(10, 0),
+                },
+            ],
+        };
 
     public async Task AddFailedRecordAsync(TestStudent student, TestCourse course)
     {

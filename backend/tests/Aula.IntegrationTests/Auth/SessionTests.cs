@@ -25,7 +25,7 @@ public sealed class SessionTests(AulaApp app)
     {
         using var client = app.CreateClient();
         using var request = new HttpRequestMessage(new HttpMethod(method), path);
-        // Without a JSON body these two don't match their route, and the API's 404 fallback answers.
+        // Without a JSON body these two don't match their route, and get a 415 before any session check.
         request.Content = method is "POST" or "PUT" ? JsonContent.Create(new { }) : null;
 
         var response = await client.SendAsync(request, TestContext.Current.CancellationToken);

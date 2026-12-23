@@ -8,9 +8,8 @@ public static class FrontendHosting
         app.UseFileServer();
 
         // The frontend routes on the client, so reloading one of its pages must still get index.html.
-        // An unknown API path stays a 404 instead of getting that page.
-        app.MapFallback("/api/{**path}", () => TypedResults.NotFound());
-        app.MapFallbackToFile("index.html");
+        // API paths are left out, so an unknown one is a 404 and a body that isn't JSON is a 415.
+        app.MapFallbackToFile("{*path:nonfile:regex(^(?!api(/|$)).*$)}", "index.html");
 
         return app;
     }

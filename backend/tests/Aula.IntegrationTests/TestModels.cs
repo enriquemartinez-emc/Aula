@@ -8,7 +8,7 @@ using Aula.Api.Shared.Http;
 
 namespace Aula.IntegrationTests;
 
-public sealed record TestCourse(int Id, int SectionId);
+public sealed record TestCourse(int Id, int SectionId, int? SecondSectionId);
 
 /// <summary>A signed-in student and the client that holds their session.</summary>
 public sealed record TestStudent(int Id, string Email, HttpClient Client)
@@ -19,6 +19,13 @@ public sealed record TestStudent(int Id, string Email, HttpClient Client)
             new ConfirmEnrollmentRequest([
                 .. courses.Select(course => new SectionSelection(course.Id, course.SectionId)),
             ]),
+            TestContext.Current.CancellationToken
+        );
+
+    public Task<HttpResponseMessage> MoveToSecondSectionAsync(TestCourse course) =>
+        Client.PutAsJsonAsync(
+            $"/api/me/enrollments/{course.Id}",
+            new { sectionId = course.SecondSectionId },
             TestContext.Current.CancellationToken
         );
 
